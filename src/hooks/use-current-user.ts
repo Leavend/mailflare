@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AUTH_SESSION_CHANGED_EVENT, authFetch } from "@/lib/auth/client";
+import { AUTH_SESSION_CHANGED_EVENT, authFetch, getClientSessionToken } from "@/lib/auth/client";
 
 export type CurrentUser = {
 	id: string;
@@ -52,7 +52,8 @@ export function peekSessionInfo(): SessionInfo | null {
 
 async function requestSessionInfo(): Promise<SessionInfo> {
 	const cookieResponse = await fetch("/api/auth/me", { cache: "no-store", signal: AbortSignal.timeout(5_000) });
-	const response = cookieResponse.ok || cookieResponse.status !== 401
+	const hasBearerToken = Boolean(getClientSessionToken());
+	const response = cookieResponse.ok || cookieResponse.status !== 401 || !hasBearerToken
 		? cookieResponse
 		: await authFetch("/api/auth/me", { redirectOnUnauthorized: false, signal: AbortSignal.timeout(5_000) });
 	if (!response.ok) return { status: response.status };

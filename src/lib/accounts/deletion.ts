@@ -12,6 +12,7 @@ import { avatarKeyFor } from "@/app/api/profile/avatar/utils";
 import { getAccountPurgeCutoff } from "./deletion-utils";
 import type { DeleteAccountsInput, DeleteAccountsResult } from "./deletion-types";
 import { deleteUnreferencedObjects } from "@/lib/drive/shared-objects";
+import { createAuditLog, createAuditLogs } from "@/lib/mailboxes/audit";
 
 const CHUNK = 50;
 
@@ -76,6 +77,19 @@ export async function deleteAccounts(env: CloudflareEnv, actor: SessionUser, inp
 		await db.update(users).set({ deletedAt: now, disabled: true }).where(inArray(users.id, group));
 		await db.delete(sessions).where(inArray(sessions.userId, group));
 	}
+	try {
+		await createAuditLogs(
+			env,
+			targets.map((target) => ({
+				actorUserId: actor.id,
+				targetUserId: target.id,
+				action: "account.deleted",
+				metadata: { email: target.email, transferToId },
+			})),
+		);
+	} catch (auditError) {
+		console.error("Account deletion: failed to write audit logs", auditError);
+	}
 	return { ok: true, deleted: ids.length };
 }
 
@@ -89,6 +103,16 @@ export async function restoreAccount(env: CloudflareEnv, actor: SessionUser, id:
 	const seatError = await getAccountSeatError(env);
 	if (seatError) return { ok: false, status: 403, error: seatError };
 	await db.update(users).set({ deletedAt: null, disabled: false }).where(eq(users.id, id));
+	try {
+		await createAuditLog(env, {
+			actorUserId: actor.id,
+			targetUserId: target.id,
+			action: "account.restored",
+			metadata: { email: target.email },
+		});
+	} catch (auditError) {
+		console.error("Account restore: failed to write audit log", auditError);
+	}
 	return { ok: true, deleted: 0 };
 }
 

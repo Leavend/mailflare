@@ -12,6 +12,7 @@ import { newId } from "@/lib/ids";
 import { isReportAddressReserved } from "@/lib/deliverability/report-address";
 import { getAccountSeatError } from "@/lib/licenses/seats";
 import { ensureMailboxDomainRouting } from "@/lib/mailboxes/domain-addresses";
+import { createAuditLog } from "@/lib/mailboxes/audit";
 import type { CreateUserAccountInput } from "./types";
 import { accountListItemFromUser, domainOwnerIdsForAdmin, getDomainForAdmin } from "./utils";
 
@@ -87,6 +88,22 @@ export async function createAccountResponse(env: CloudflareEnv, actor: AccountAd
 		inserted = true;
 		await ensureBookingUsername(env, userId, email);
 		await ensureMailboxDomainRouting(env, db, mailbox, changes);
+		try {
+			await createAuditLog(env, {
+				actorUserId: actor.id,
+				targetUserId: userId,
+				mailboxId,
+				action: "account.created",
+				metadata: {
+					email,
+					role: input.role,
+					aliasCount: input.aliases.length,
+					useAllDomains: input.useAllDomains,
+				},
+			});
+		} catch (auditError) {
+			console.error("Account creation: failed to write audit log", auditError);
+		}
 		return NextResponse.json({ account: accountListItemFromUser(accounts[0]) }, { status: 201 });
 	} catch (error) {
 		const cleanup = await Promise.allSettled([

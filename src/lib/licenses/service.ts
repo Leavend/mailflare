@@ -52,7 +52,22 @@ export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatu
 	return toLicenseStatus(await getOrCreateLicenseSettings(env));
 }
 
+function isSelfHostedUnlimited(env: CloudflareEnv): boolean {
+	const flag = (env as unknown as Record<string, unknown>).MAILFLARE_SELF_HOSTED_UNLIMITED ?? process.env.MAILFLARE_SELF_HOSTED_UNLIMITED;
+	return flag === "true";
+}
+
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
+	if (isSelfHostedUnlimited(env)) {
+		return {
+			plan: "team",
+			canCustomizeBranding: true,
+			canManageAccounts: true,
+			canShareMailboxes: true,
+			accountSeatLimit: null,
+			canForwardEmail: true,
+		};
+	}
 	try {
 		const status = await getLicenseStatus(env);
 		// Pro adds accounts up to its seat limit; Team is unlimited and also unlocks shared mailboxes.
