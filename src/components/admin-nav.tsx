@@ -6,8 +6,6 @@ import {
   Activity,
   Mail,
   Settings,
-  Palette,
-  BadgeDollarSign,
   Users,
   Route,
   Webhook,
@@ -65,14 +63,6 @@ const sections: { id?: string; labelKey?: TranslationKey; links: AdminNavLink[] 
       { href: "/accounts", labelKey: "admin.nav.accounts", icon: Users },
       { href: "/activity", labelKey: "admin.nav.activity", icon: Activity, permission: "primary" },
       { href: "/backups", labelKey: "admin.nav.backups", icon: DatabaseBackup, permission: "primary" },
-    ],
-  },
-  {
-    id: "Product",
-    labelKey: "admin.nav.product",
-    links: [
-      { href: "/branding", labelKey: "admin.nav.branding", icon: Palette, permission: "primary" },
-      { href: "/licenses", labelKey: "admin.nav.licenses", icon: BadgeDollarSign, permission: "primary" },
     ],
   },
 ];
