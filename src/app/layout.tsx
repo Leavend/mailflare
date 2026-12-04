@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Rubik } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
 import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
@@ -9,8 +9,9 @@ import { themeBootstrapScript } from "@/components/theme-utils";
 import { getHomeBranding } from "./home-server-utils";
 import "./globals.css";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+const rubik = Rubik({
+	variable: "--font-rubik",
+	weight: ["300", "400", "500", "600"],
 	subsets: ["latin"],
 });
 
@@ -19,12 +20,12 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-// Colours are the --background tokens in globals.css (light #f6f8fc, dark #202124).
+// Colours are the --background tokens in globals.css (light #f7f9fb, dark #141619).
 // viewportFit "cover" lets the shell reach the notch and home indicator; the env(safe-area-inset-*) padding keeps content clear of them.
 export const viewport: Viewport = {
 	themeColor: [
-		{ media: "(prefers-color-scheme: light)", color: "#f6f8fc" },
-		{ media: "(prefers-color-scheme: dark)", color: "#202124" },
+		{ media: "(prefers-color-scheme: light)", color: "#f7f9fb" },
+		{ media: "(prefers-color-scheme: dark)", color: "#141619" },
 	],
 	viewportFit: "cover",
 };
@@ -33,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const { appName } = await getHomeBranding();
 	return {
 		title: appName,
-		description: "Multi-tenant email on Cloudflare",
+		description: "Bontang Techno Hub Mail — Inovasi, Edukasi, dan Kolaborasi",
 		icons: { icon: "/api/branding/icon", apple: "/apple-touch-icon.png" },
 		appleWebApp: {
 			capable: true,
@@ -68,7 +69,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<link rel="icon" href="/api/branding/icon"></link>
 			</head>
-			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+			<body className={`${rubik.variable} ${geistMono.variable} antialiased`}>
+				<div
+					aria-hidden="true"
+					className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]"
+					style={{ background: "linear-gradient(90deg, #0096D6 0% 25%, #FFC72C 25% 50%, #76B900 50% 75%, #CE0E2D 75% 100%)" }}
+				/>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
 			</body>
 		</html>

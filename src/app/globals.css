@@ -9,34 +9,34 @@
 
 :root {
 	--color-neutral-500: #6b6b6b;
-	--background: #f6f8fc;
-	--foreground: #202124;
+	--background: #f7f9fb;
+	--foreground: #0f172a;
 	--card: #ffffff;
-	--muted: #eef3fb;
-	--border: #dadce0;
-	--primary: #0b57d0;
+	--muted: #edf6fb;
+	--border: #dce4ec;
+	--primary: #0096d6;
 	--primary-foreground: #ffffff;
 }
 
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--font-sans: var(--font-geist-sans);
+	--font-sans: var(--font-rubik), Arial, sans-serif;
 	--no-font-mono: var(--font-geist-mono);
 }
 
 body {
 	background: var(--background);
 	color: var(--foreground);
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
+	font-family: var(--font-rubik), Arial, sans-serif;
 }
 
 pre {
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
+	font-family: var(--font-rubik), Arial, sans-serif;
 }
 
 .text {
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
+	font-family: var(--font-rubik), Arial, sans-serif;
 }
 
 @keyframes dialog-overlay-show {
@@ -238,13 +238,13 @@ button {
    instead of dimming it. */
 .dark {
 	color-scheme: dark;
-	--background: #202124;
+	--background: #141619;
 	--foreground: #e8eaed;
-	--card: #292a2d;
-	--muted: #303134;
-	--border: #3c4043;
-	--primary: #8ab4f8;
-	--primary-foreground: #202124;
+	--card: #1c1f24;
+	--muted: #262a30;
+	--border: #333840;
+	--primary: #18a8e8;
+	--primary-foreground: #0b141a;
 	--color-white: #292a2d;
 	--color-black: #000;
 	--color-neutral-50: #303134;
