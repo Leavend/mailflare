@@ -15,7 +15,7 @@ FROM deps AS build
 COPY . .
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
-RUN npm run build:node && rm -rf .next-node/cache
+RUN npm run build:node && rm -rf .next-node/cache dist/*.map
 
 # Production dependencies only. The Workers toolchain arrives as transitive
 # dependencies of the Cloudflare adapter and is never loaded here, so it goes.
