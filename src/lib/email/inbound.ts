@@ -41,6 +41,7 @@ import { buildNewMessageNotification } from "@/lib/email/inbound-notification";
 import { readHeaderMap } from "@/lib/email/provider-trace";
 import { isForwardedMarkerValid, MAILFLARE_FORWARDED_HEADER } from "@/lib/email/account-forwarding";
 import { classifyInboundCategory } from "@/lib/promotions/classify";
+import { getDriveStorageLimit, getDriveStorageUsed } from "@/lib/drive/storage";
 
 export type InboundQueueMessage = {
 	from: string;
@@ -123,6 +124,16 @@ export async function processInboundMessage(
 	const attachmentLimitReason = inboundAttachmentLimitReason(parsed.attachments);
 	if (attachmentLimitReason) {
 		console.warn(`Inbound attachment limit reached for ${payload.to}: ${attachmentLimitReason}`);
+		await env.BUCKET.delete(payload.rawR2Key);
+		return;
+	}
+	const incomingBytes =
+		(parsed.text?.length ?? 0)
+		+ (parsed.html?.length ?? 0)
+		+ parsed.attachments.reduce((sum, attachment) => sum + (attachment.content?.byteLength ?? 0), 0);
+	const storageLimit = await getDriveStorageLimit(env, decision.mailbox.userId);
+	if (storageLimit !== null && (await getDriveStorageUsed(db, decision.mailbox.userId)) + incomingBytes > storageLimit) {
+		console.warn(`Inbound storage quota exceeded for ${payload.to} (owner ${decision.mailbox.userId})`);
 		await env.BUCKET.delete(payload.rawR2Key);
 		return;
 	}

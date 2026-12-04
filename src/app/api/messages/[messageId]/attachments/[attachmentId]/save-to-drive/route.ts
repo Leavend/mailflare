@@ -62,9 +62,9 @@ export async function POST(request: Request, { params }: SaveToDriveRouteParams)
 	}
 
 	if (attachment.size > DRIVE_MAX_FILE_BYTES) return NextResponse.json({ error: "File is too large" }, { status: 413 });
-	const limit = await getDriveStorageLimit(env);
+	const limit = await getDriveStorageLimit(env, user.id);
 	if (limit !== null && (await getDriveStorageUsed(db, user.id)) + attachment.size > limit) {
-		return NextResponse.json({ error: "Not enough Drive storage left for this file" }, { status: 413 });
+		return NextResponse.json({ error: "Not enough storage left for this file" }, { status: 413 });
 	}
 
 	const now = new Date();

@@ -69,8 +69,8 @@ export async function POST(request: Request) {
 		}
 	}
 
-	const limit = await getDriveStorageLimit(env);
-	if (limit !== null && (await getDriveStorageUsed(db, ownerId)) + size > limit) return NextResponse.json({ error: "Not enough Drive storage left for this file" }, { status: 413 });
+	const limit = await getDriveStorageLimit(env, ownerId);
+	if (limit !== null && (await getDriveStorageUsed(db, ownerId)) + size > limit) return NextResponse.json({ error: "Not enough storage left for this file" }, { status: 413 });
 
 	const id = newId("drv");
 	const key = driveObjectKey(ownerId, id);

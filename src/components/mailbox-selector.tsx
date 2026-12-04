@@ -15,6 +15,7 @@ import { useMessageCounts } from "@/hooks/use-message-counts";
 import { clearCurrentUserCache, fetchCurrentUser } from "@/hooks/use-current-user";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
 import { logoutClientSession } from "@/lib/auth/logout";
+import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
 import { fetchBrowserAccounts, switchBrowserAccount, signOutBrowserAccount, type BrowserAccount } from "@/lib/auth/accounts-client";
 import {
 	PROFILE_AVATAR_CHANGED_EVENT,
@@ -156,6 +157,17 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
 
 	useEffect(() => {
+		if (initialUser) return;
+		let active = true;
+		void fetchBrowserAccounts().then((accounts) => {
+			if (active) setBrowserAccounts(accounts);
+		});
+		return () => {
+			active = false;
+		};
+	}, [initialUser]);
+
+	useEffect(() => {
 		if (!open) return;
 		let active = true;
 		void fetchBrowserAccounts().then((accounts) => {
@@ -165,6 +177,23 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 			active = false;
 		};
 	}, [open]);
+
+	useEffect(() => {
+		function onSessionChanged() {
+			let active = true;
+			void Promise.all([fetchCurrentUser(), fetchBrowserAccounts()]).then(([nextUser, accounts]) => {
+				if (!active) return;
+				setUser(nextUser);
+				setHasAvatar(!!nextUser?.hasAvatar);
+				setBrowserAccounts(accounts);
+			});
+			return () => {
+				active = false;
+			};
+		}
+		window.addEventListener(AUTH_SESSION_CHANGED_EVENT, onSessionChanged);
+		return () => window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, onSessionChanged);
+	}, []);
 	const otherAccounts = browserAccounts.filter((account) => !account.active && account.userId !== user?.id);
 	const ref = useRef<HTMLDivElement>(null);
 	const { counts } = useMessageCounts(null, open);
@@ -276,6 +305,10 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 			router.push("/login?add=1");
 			return;
 		}
+		const [nextUser, accounts] = await Promise.all([fetchCurrentUser(), fetchBrowserAccounts()]);
+		setUser(nextUser);
+		setHasAvatar(!!nextUser?.hasAvatar);
+		setBrowserAccounts(accounts);
 		router.replace("/inbox");
 		router.refresh();
 	}
