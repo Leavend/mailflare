@@ -5,6 +5,7 @@ import { useSidebar } from "./sidebar-state";
 import { useShortcuts } from "./shortcuts";
 import { Keyboard } from "@/components/icons";
 import { useLanguage } from "./language-provider";
+import { StorageQuotaMeter } from "./storage-quota-meter";
 
 export function SidebarFooter() {
 	const { t } = useLanguage();
@@ -14,6 +15,7 @@ export function SidebarFooter() {
 
   return (
     <div className="px-3 pt-3 flex flex-col gap-2">
+      <StorageQuotaMeter />
       {shortcutsEnabled && !shortcutsPreferenceLoading && (
         <button
           type="button"
