@@ -21,6 +21,7 @@ export type HomeAction = {
 	href: string;
 	labelKey: TranslationKey;
 	variant: ButtonProps["variant"];
+	external?: boolean;
 };
 
 export type LandingNavItem = {

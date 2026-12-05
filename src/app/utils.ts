@@ -18,28 +18,28 @@ export const sidebarItems: SidebarItem[] = [
 export const heroMessages: MailPreview[] = [
 	{
 		icon: MailCheck,
-		sender: "postmaster@northline.dev",
+		sender: "hola@bontangtechnohub.com",
 		subjectKey: "home.msg1.subject",
 		previewKey: "home.msg1.preview",
 		badgeKey: "home.msg1.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "ops@halcyon.tools",
+		sender: "kegiatan@bontangtechnohub.com",
 		subjectKey: "home.msg2.subject",
 		previewKey: "home.msg2.preview",
 		badgeKey: "home.msg2.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "alerts@marketmesh.io",
+		sender: "sipaga@bontangtechnohub.com",
 		subjectKey: "home.msg3.subject",
 		previewKey: "home.msg3.preview",
 		badgeKey: "home.msg3.badge",
 	},
 	{
 		icon: MailCheck,
-		sender: "admin@mailflare.dev",
+		sender: "admin@bontangtechnohub.com",
 		subjectKey: "home.msg4.subject",
 		previewKey: "home.msg4.preview",
 		badgeKey: "home.msg4.badge",
@@ -58,9 +58,16 @@ export const deliverySignals = [
 	"API keys and webhooks managed beside the inbox",
 ];
 
-export function getHomeActions(isLoggedIn: boolean): HomeAction[] {
+export function getHomeActions(isLoggedIn: boolean, registrationOpen = true): HomeAction[] {
 	if (isLoggedIn) {
 		return [{ href: "/inbox", labelKey: "home.dashboard", variant: "default" }];
+	}
+
+	if (!registrationOpen) {
+		return [
+			{ href: "https://bontangtechnohub.com", labelKey: "home.portal", variant: "outline", external: true },
+			{ href: "/login", labelKey: "home.logIn", variant: "default" },
+		];
 	}
 
 	return [

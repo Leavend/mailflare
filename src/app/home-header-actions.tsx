@@ -8,16 +8,20 @@ import { getHomeActions } from "./utils";
 import { HomeAccountMenu } from "./home-account-menu";
 import { useHomeAuth } from "./home-auth";
 
-export function HomeHeaderActions() {
+export function HomeHeaderActions({ registrationOpen = true }: { registrationOpen?: boolean }) {
 	const { t } = useLanguage();
 	const user = useHomeAuth();
 	if (user) return <HomeAccountMenu user={user} />;
 
 	return (
 		<>
-			{getHomeActions(false).map((action) => (
+			{getHomeActions(false, registrationOpen).map((action) => (
 				<Button key={action.href} variant={action.variant} asChild>
-					<Link href={action.href}>{t(action.labelKey)}</Link>
+					{action.external ? (
+						<a href={action.href} target="_blank" rel="noreferrer">{t(action.labelKey)}</a>
+					) : (
+						<Link href={action.href}>{t(action.labelKey)}</Link>
+					)}
 				</Button>
 			))}
 		</>

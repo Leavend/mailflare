@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "Mailflare",
-		short_name: "Mailflare",
-		description: "Email, anywhere.",
+		name: "BTH Mail",
+		short_name: "BTH Mail",
+		description: "Bontang Techno Hub Mail — Self-hosted community email.",
 		id: "/",
 		scope: "/",
 		start_url: "/inbox",

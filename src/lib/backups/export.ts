@@ -464,8 +464,8 @@ async function applyDatabaseBackup(db: D1Database, content: ArrayBuffer, options
 
 function parseDatabaseBackup(content: ArrayBuffer): DatabaseBackupDocument {
 	let value: unknown;
-	try { value = JSON.parse(new TextDecoder().decode(content)); } catch { throw new Error("The selected file is not a valid Mailflare backup"); }
-	if (!isDatabaseBackupDocument(value)) throw new Error("The selected file is not a valid Mailflare backup");
+	try { value = JSON.parse(new TextDecoder().decode(content)); } catch { throw new Error("The selected file is not a valid BTH Mail backup"); }
+	if (!isDatabaseBackupDocument(value)) throw new Error("The selected file is not a valid BTH Mail backup");
 	return value;
 }
 

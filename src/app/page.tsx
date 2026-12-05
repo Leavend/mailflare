@@ -5,6 +5,7 @@ import { heroMessages, sidebarItems } from "./utils";
 import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/cookies";
+import { hasAdminAccount } from "@/lib/auth/setup";
 import { getEnv } from "@/lib/cloudflare";
 import { LanguageSelector } from "@/components/language-selector";
 import { getHomeBranding } from "./home-server-utils";
@@ -23,12 +24,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [branding, t, sessionUser] = await Promise.all([
+  const env = getEnv();
+  const [branding, t, sessionUser, hasAdmin] = await Promise.all([
     getHomeBranding(),
     getServerTranslator(),
     // A session lookup failure must not take down the public landing page.
-    getCurrentUser(getEnv()).catch(() => null),
+    getCurrentUser(env).catch(() => null),
+    hasAdminAccount(env).catch(() => true),
   ]);
+  const registrationOpen = !hasAdmin;
   // Signed-in users skip the landing page; the inbox restores their last-used mailbox.
   if (sessionUser && !sessionUser.disabled) redirect("/inbox");
 
@@ -73,7 +77,7 @@ export default async function HomePage() {
           <div className="hidden sm:block">
             <LanguageSelector variant="text" />
           </div>
-          <HomeHeaderActions />
+          <HomeHeaderActions registrationOpen={registrationOpen} />
         </div>
       </header>
 
@@ -84,13 +88,13 @@ export default async function HomePage() {
               <ShieldCheck className="h-4 w-4" />
               {t("home.badge")}
             </div>
-            <h1 className="max-w-[12ch] text-5xl font-semibold leading-[0.96] tracking-tight text-neutral-950 sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-[14ch] text-balance text-5xl font-semibold leading-[0.96] tracking-tight text-neutral-950 sm:text-6xl lg:text-7xl">
               {t("home.headline")}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-neutral-600">
               {t("home.subheadline")}
             </p>
-            <HomeHeroActions />
+            <HomeHeroActions registrationOpen={registrationOpen} />
           </div>
 
           <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-neutral-100 shadow-[0_24px_70px_-45px_rgba(30,64,175,0.55)]">
