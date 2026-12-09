@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/app-hosts-provider";
 import { useRef, useState } from "react";
 import { CalendarDays, HardDrive, Inbox, More01, UsersRound } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -34,7 +34,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 			{open && (
 				<div className="absolute right-0 top-12 z-90 w-56 rounded-2xl border border-neutral-200 bg-white p-2 shadow-2xl shadow-neutral-900/20">
 					{items.map(({ href, label, icon: Icon }) => (
-						<Link
+						<AppLink
 							key={href}
 							href={href}
 							onClick={() => setOpen(false)}
@@ -42,7 +42,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 						>
 							<Icon size={18} className="text-neutral-600" />
 							{label}
-						</Link>
+						</AppLink>
 					))}
 				</div>
 			)}

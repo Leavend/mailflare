@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { ACCOUNTS_COOKIE, rememberLogin } from "@/lib/auth/accounts";
+import { ACCOUNTS_COOKIE, rememberLogin, setScopedCookie } from "@/lib/auth/accounts";
 import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { recordAuthActivity } from "@/lib/auth/activity";
 import type { AuthActivityAction } from "@/lib/auth/activity-types";
@@ -24,13 +24,7 @@ export async function completeLogin(
 		...options.body,
 	});
 	response.headers.set("Cache-Control", "no-store");
-	response.cookies.set(SESSION_COOKIE, token, {
-		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
-		sameSite: "lax",
-		path: "/",
-		maxAge: 60 * 60 * 24 * 30,
-	});
+	setScopedCookie(response, SESSION_COOKIE, token, 60 * 60 * 24 * 30, env);
 	const accountsJar = await cookies();
 	await rememberLogin(env, response, accountsJar.get(ACCOUNTS_COOKIE)?.value, token, accountsJar.get(SESSION_COOKIE)?.value);
 	return response;

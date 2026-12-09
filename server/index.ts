@@ -13,6 +13,7 @@ import { processImportJob } from "@/lib/import/jobs";
 import { handleDavRequest, isDavPath } from "@/lib/dav/handler";
 import { guardMtaStsHost, hostnameOf, isMtaStsHost } from "@/lib/deliverability/mta-sts";
 import { applyPendingMigrations } from "@/lib/migrations/service";
+import { getAllowedAppOrigins, getSubdomainConfigFromEnv, resolveSubdomainRedirect } from "@/lib/subdomains";
 import { isImportJobMessage, isInboundQueueMessage, isWebhookRetryMessage } from "../worker-utils";
 import { createNodeRuntime } from "./runtime/env";
 import { resolveMaxHeaderSize } from "./runtime/http-options";
@@ -62,10 +63,16 @@ async function main() {
 	// process; the client IP it appended to x-forwarded-for is then trusted.
 	// Direct exposure must leave it unset so only the socket IP is trusted.
 	const trustProxy = ["1", "true", "yes"].includes((process.env.TRUST_PROXY ?? "").toLowerCase());
+	const subdomainConfig = getSubdomainConfigFromEnv(env);
+	const allowedOrigins = getAllowedAppOrigins(env);
 
 	const server = createServer({ maxHeaderSize: resolveMaxHeaderSize(process.env.MAX_HTTP_HEADER_SIZE) }, (request, response) => {
+		const forwardedHost = trustProxy
+			? (Array.isArray(request.headers["x-forwarded-host"]) ? request.headers["x-forwarded-host"][0] : request.headers["x-forwarded-host"])
+			: undefined;
+		const requestHost = forwardedHost?.split(",")[0]?.trim() || request.headers.host || "";
 		// An mta-sts.<domain> host serves the policy file and nothing else of the app.
-		const blocked = guardMtaStsHost({ hostname: hostnameOf(request.headers.host ?? ""), pathname: parse(request.url ?? "/").pathname ?? "/", method: request.method ?? "GET" });
+		const blocked = guardMtaStsHost({ hostname: hostnameOf(requestHost), pathname: parse(request.url ?? "/").pathname ?? "/", method: request.method ?? "GET" });
 		if (blocked) {
 			void blocked.text().then((body) => {
 				response.writeHead(blocked.status, Object.fromEntries(blocked.headers));
@@ -88,6 +95,23 @@ async function main() {
 		delete request.headers["x-mailflare-client-ip"];
 		if (clientIp) request.headers["x-mailflare-client-ip"] = clientIp;
 		const parsedUrl = parse(request.url ?? "/", true);
+		const redirectLocation = resolveSubdomainRedirect({
+			host: requestHost,
+			pathname: parsedUrl.pathname,
+			search: parsedUrl.search,
+			method: request.method,
+			isRsc: Boolean(request.headers["rsc"] || "_rsc" in parsedUrl.query),
+			config: subdomainConfig,
+		});
+		if (redirectLocation) {
+			response.writeHead(302, {
+				Location: redirectLocation,
+				"Cache-Control": "no-store",
+				Vary: "Host",
+			});
+			response.end();
+			return;
+		}
 		// CalDAV/CardDAV: PROPFIND and REPORT cannot be Next route handlers, so they are served before Next.
 		if (isDavPath(parsedUrl.pathname ?? "")) return void serveFetch(handleDavRequest, request, response, env);
 		void handle(request, response, parsedUrl);
@@ -106,7 +130,7 @@ async function main() {
 			else socket.destroy();
 			return;
 		}
-		if (!isRealtimeOriginAllowed(request.headers, { appUrl: env.APP_URL, trustProxy })) {
+		if (!isRealtimeOriginAllowed(request.headers, { appUrl: env.APP_URL, allowedOrigins, trustProxy })) {
 			socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
 			socket.destroy();
 			return;

@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { DragEvent } from "react";
 import { useRef, useState } from "react";
 
+import { useAppHosts } from "@/components/app-hosts-provider";
+import { resolveAppHref } from "@/lib/subdomains";
 import { cn } from "@/lib/utils";
 import { usePathname, useRouter } from "next/navigation";
 import { getMessageDragData } from "@/lib/messages/drag-utils";
@@ -36,6 +38,7 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
   const [conversationView] = useConversationView();
   const [dragOver, setDragOver] = useState(false);
   const prefetchedKey = useRef<string | null>(null);
+  const { config: hostsConfig, currentOrigin } = useAppHosts();
 
   if (!link.href) {
     return <span className="flex-1" />;
@@ -43,7 +46,8 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
 
   const Icon = link.icon;
   if (!Icon) return null;
-  const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+  const resolved = resolveAppHref(link.href, hostsConfig, currentOrigin);
+  const active = !resolved.external && (pathname === link.href || pathname.startsWith(`${link.href}/`));
   const classes = cn(
     "flex h-9 items-center gap-3 rounded-r-full text-sm text-neutral-700 transition-colors max-md:min-h-11 max-md:text-base",
     minimal && "relative mx-auto w-10 justify-center rounded-full px-0",
@@ -107,7 +111,7 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
   }
 
   function prefetch() {
-    if (!link.preloadMessages || active || !link.href) return;
+    if (!link.preloadMessages || active || !link.href || resolved.external) return;
     const key = [link.href, selectedMailbox?.id ?? "", query, conversationView].join("\u0000");
     if (prefetchedKey.current === key) return;
     prefetchedKey.current = key;
@@ -116,16 +120,8 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
       .catch(() => { prefetchedKey.current = null; });
   }
 
-  const navLink = (
-    <Link
-      href={link.href}
-      onPointerEnter={prefetch}
-      onFocus={prefetch}
-      aria-current={active ? "page" : undefined}
-      aria-label={minimal ? (typeof link.count === "number" && link.count > 0 ? `${link.label}, ${link.count}` : link.label) : undefined}
-      className={cn(!minimal && "pl-6", classes, onEdit && !minimal && !link.count && "[@media(hover:hover)]:pr-11")}
-      {...dropProps}
-    >
+  const navContent = (
+    <>
       <Icon
         // className={minimal ? "h-4 w-4" : "h-5 w-5"}
         style={{ color: link.iconColor }}
@@ -144,6 +140,31 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
           {link.count > 99 ? "99+" : link.count}
         </span>
       )}
+    </>
+  );
+
+  const navLinkClass = cn(!minimal && "pl-6", classes, onEdit && !minimal && !link.count && "[@media(hover:hover)]:pr-11");
+
+  const navLink = resolved.external ? (
+    <a
+      href={resolved.href}
+      aria-label={minimal ? (typeof link.count === "number" && link.count > 0 ? `${link.label}, ${link.count}` : link.label) : undefined}
+      className={navLinkClass}
+      {...dropProps}
+    >
+      {navContent}
+    </a>
+  ) : (
+    <Link
+      href={resolved.href}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
+      aria-current={active ? "page" : undefined}
+      aria-label={minimal ? (typeof link.count === "number" && link.count > 0 ? `${link.label}, ${link.count}` : link.label) : undefined}
+      className={navLinkClass}
+      {...dropProps}
+    >
+      {navContent}
     </Link>
   );
 

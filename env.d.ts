@@ -87,6 +87,14 @@ interface CloudflareEnv {
 	CF_ACCOUNT_ID?: string;
 	/** Public origin of this install (https://mail.example.com) when it sits behind a proxy. */
 	APP_URL?: string;
+	/** Optional dedicated origin for Drive routes (https://drive.example.com). */
+	DRIVE_URL?: string;
+	/** Optional dedicated origin for Calendar & Booking routes (https://calendar.example.com). */
+	CALENDAR_URL?: string;
+	/** Optional dedicated origin for Contacts routes (https://contact.example.com). */
+	CONTACTS_URL?: string;
+	/** Optional shared parent cookie domain for multi-subdomain SSO (e.g. .example.com). */
+	COOKIE_DOMAIN?: string;
 	/** Node runtime only: set when a reverse proxy terminates TLS, so x-forwarded-proto is trusted. */
 	TRUST_PROXY?: string;
 	/** VAPID public key (uncompressed P-256 point, URL-safe base64) for Web Push. */

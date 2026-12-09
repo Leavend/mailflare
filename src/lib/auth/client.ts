@@ -2,6 +2,7 @@
 
 import { getUserTimeZone } from "@/lib/time/utils";
 import { clearUserTimeZonePreference } from "@/lib/time/client";
+import { buildLoginRedirectUrl, getClientSubdomainConfig } from "@/lib/subdomains";
 import type {
 	AuthFetchOptions,
 	AuthSessionChangedDetail,
@@ -59,7 +60,7 @@ export async function authFetch(input: RequestInfo | URL, init: AuthFetchOptions
 
 	if (response.status === 401 && redirectOnUnauthorized && typeof window !== "undefined") {
 		clearClientSessionToken();
-		window.location.assign("/login");
+		window.location.assign(buildLoginRedirectUrl(getClientSubdomainConfig(), window.location.href));
 	}
 
 	return response;

@@ -4,10 +4,10 @@ import { getEnv } from "@/lib/cloudflare";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import {
 	ACCOUNTS_COOKIE,
-	cookieOptions,
 	parseAccountTokens,
 	resolveAccounts,
 	serializeAccountTokens,
+	setScopedCookie,
 } from "@/lib/auth/accounts";
 import { deleteSession, getSessionTokenFromRequestHeaders, SESSION_COOKIE } from "@/lib/auth/session";
 
@@ -15,7 +15,9 @@ import { deleteSession, getSessionTokenFromRequestHeaders, SESSION_COOKIE } from
 export async function GET(request: Request) {
 	const env = getEnv();
 	const jar = await cookies();
-	const active = getSessionTokenFromRequestHeaders(request);
+	const active = (request.headers.get("Sec-Fetch-Site") === "same-origin" ? jar.get(SESSION_COOKIE)?.value : undefined)
+		?? getSessionTokenFromRequestHeaders(request)
+		?? jar.get(SESSION_COOKIE)?.value;
 	// Include the current session so accounts signed in before this cookie existed still list.
 	const accounts = await resolveAccounts(
 		env,
@@ -35,7 +37,9 @@ export async function DELETE(request: Request) {
 	const body = (await request.json().catch(() => null)) as { userId?: unknown } | null;
 	const userId = typeof body?.userId === "string" ? body.userId : "";
 	const jar = await cookies();
-	const active = getSessionTokenFromRequestHeaders(request) ?? jar.get(SESSION_COOKIE)?.value;
+	const active = (request.headers.get("Sec-Fetch-Site") === "same-origin" ? jar.get(SESSION_COOKIE)?.value : undefined)
+		?? getSessionTokenFromRequestHeaders(request)
+		?? jar.get(SESSION_COOKIE)?.value;
 	const accounts = await resolveAccounts(env, parseAccountTokens(jar.get(ACCOUNTS_COOKIE)?.value));
 	const target = accounts.find((account) => account.userId === userId);
 	if (!target) return NextResponse.json({ error: "Account not found" }, { status: 404 });
@@ -44,10 +48,12 @@ export async function DELETE(request: Request) {
 	await deleteSession(env, target.token);
 	const response = NextResponse.json({ ok: true });
 	response.headers.set("Cache-Control", "no-store");
-	response.cookies.set(
+	setScopedCookie(
+		response,
 		ACCOUNTS_COOKIE,
 		serializeAccountTokens(accounts.filter((account) => account.userId !== userId).map((account) => account.token)),
-		cookieOptions(),
+		undefined,
+		env,
 	);
 	return response;
 }

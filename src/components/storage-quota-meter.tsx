@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import Link from "next/link";
+import { AppLink } from "@/components/app-hosts-provider";
 import { useEffect, useState } from "react";
 import { DRIVE_STORAGE_EVENT, type DriveStorageDetail } from "@/app/(drive)/drive-events";
 import { useLanguage } from "@/components/language-provider";
@@ -58,7 +58,7 @@ export function StorageQuotaMeter() {
 	const percent = storage.limit ? Math.min(100, Math.round((storage.used / storage.limit) * 100)) : 0;
 
 	return (
-		<Link
+		<AppLink
 			href="/drive"
 			className="block rounded-lg border-t border-neutral-200/70 px-1 pt-2.5 pb-1 transition-colors hover:opacity-85"
 		>
@@ -86,6 +86,6 @@ export function StorageQuotaMeter() {
 					{t("drive.storageUsed", { size: formatDriveSize(storage.used) })}
 				</p>
 			)}
-		</Link>
+		</AppLink>
 	);
 }

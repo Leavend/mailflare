@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
 import { useEffect, useState } from "react";
 import { clearMailboxClientState } from "@/components/mailbox-provider-utils";
+import { AppHostsProvider } from "@/components/app-hosts-provider";
 import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/branding/types";
+import type { SubdomainConfig } from "@/lib/subdomains";
 import { NewMessagePopup } from "@/components/new-message-popup";
 import { PwaServiceWorker } from "@/components/pwa-service-worker";
 import { ThemeSync } from "@/components/theme-sync";
@@ -16,7 +18,17 @@ import { clearCurrentUserCache } from "@/hooks/use-current-user";
 import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
 import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
 
-export function Providers({ children, initialBranding }: { children: React.ReactNode; initialBranding?: Branding }) {
+export function Providers({
+	children,
+	initialBranding,
+	initialSubdomains,
+	initialOrigin,
+}: {
+	children: React.ReactNode;
+	initialBranding?: Branding;
+	initialSubdomains?: SubdomainConfig;
+	initialOrigin?: string | null;
+}) {
 	const realtime = useMessagePolling();
 
 	const [client] = useState(
@@ -52,20 +64,22 @@ export function Providers({ children, initialBranding }: { children: React.React
 
 	return (
 		<QueryClientProvider client={client}>
-			<BrandingProvider initialBranding={initialBranding}>
-				<PwaServiceWorker />
-				{children}
-				<ThemeSync />
-				<ConfirmDialogHost />
-				<div role="status" aria-live="polite">
-					{realtime.notification && (
-						<NewMessagePopup
-							notification={realtime.notification}
-							onDismiss={realtime.dismissNotification}
-						/>
-					)}
-				</div>
-			</BrandingProvider>
+			<AppHostsProvider initialSubdomains={initialSubdomains} initialOrigin={initialOrigin}>
+				<BrandingProvider initialBranding={initialBranding}>
+					<PwaServiceWorker />
+					{children}
+					<ThemeSync />
+					<ConfirmDialogHost />
+					<div role="status" aria-live="polite">
+						{realtime.notification && (
+							<NewMessagePopup
+								notification={realtime.notification}
+								onDismiss={realtime.dismissNotification}
+							/>
+						)}
+					</div>
+				</BrandingProvider>
+			</AppHostsProvider>
 		</QueryClientProvider>
 	);
 }

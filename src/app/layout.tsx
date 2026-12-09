@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Rubik } from "next/font/google";
+import { headers } from "next/headers";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
+import { getEnv } from "@/lib/cloudflare";
+import { getSubdomainConfigFromEnv } from "@/lib/subdomains";
 import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
 import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
@@ -62,6 +65,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 	const locale = await getRequestLocale();
 	const messages = locale === DEFAULT_LOCALE ? undefined : await loadServerMessages(locale);
 	const branding = await getHomeBranding();
+	const subdomains = getSubdomainConfigFromEnv(getEnv());
+	const requestHeaders = await headers();
+	const host = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim() || requestHeaders.get("host")?.trim();
+	const forwardedProto = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
+	const proto = forwardedProto === "http" || forwardedProto === "https"
+		? forwardedProto
+		: host && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host)
+			? "http"
+			: "https";
+	const initialOrigin = host ? `${proto}://${host}` : null;
 	return (
 		<html lang={locale} dir={getDirection(locale)} data-remote-image-proxy="enabled" suppressHydrationWarning>
 			<head>
@@ -75,7 +88,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 					className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]"
 					style={{ background: "linear-gradient(90deg, #0096D6 0% 25%, #FFC72C 25% 50%, #76B900 50% 75%, #CE0E2D 75% 100%)" }}
 				/>
-				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
+				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding} initialSubdomains={subdomains} initialOrigin={initialOrigin}>{children}</Providers></LanguageProvider>
 			</body>
 		</html>
 	);

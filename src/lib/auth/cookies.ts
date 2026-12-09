@@ -13,16 +13,31 @@ function getBearerToken(request?: Request): string | undefined {
 }
 
 export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
+	// Every handler that authenticates by cookie resolves the user here, so this is the one place that
+	// stops a cross-site or same-site-sibling page from riding the cookie on a state-changing request.
+	// Checked synchronously before any `await` so runtime env and origin state remain bound to the request,
+	// and before trusting any cookie. Bearer tokens are exempt inside hasValidSessionMutationOrigin.
+	if (request && MUTATING_METHODS.has(request.method.toUpperCase()) && !hasValidSessionMutationOrigin(request)) return null;
+
 	const bearerToken = getBearerToken(request);
+	if (request?.headers.get("Sec-Fetch-Site") === "same-origin") {
+		const jar = await cookies();
+		const cookieToken = jar.get(SESSION_COOKIE)?.value;
+		if (cookieToken) {
+			const cookieUser = await getUserFromSession(env, cookieToken);
+			if (cookieUser && !cookieUser.disabled && !cookieUser.deletedAt) return cookieUser;
+		}
+		if (bearerToken) {
+			const user = await getUserFromSession(env, bearerToken);
+			return user?.disabled || user?.deletedAt ? null : user;
+		}
+		return null;
+	}
+
 	if (bearerToken) {
 		const user = await getUserFromSession(env, bearerToken);
 		return user?.disabled || user?.deletedAt ? null : user;
 	}
-
-	// Every handler that authenticates by cookie resolves the user here, so this is the one place that
-	// stops a cross-site or same-site-sibling page from riding the cookie on a state-changing request.
-	// Bearer tokens (handled above) are not sent automatically by browsers and are exempt.
-	if (request && MUTATING_METHODS.has(request.method.toUpperCase()) && !hasValidSessionMutationOrigin(request)) return null;
 
 	const jar = await cookies();
 	const token = jar.get(SESSION_COOKIE)?.value;

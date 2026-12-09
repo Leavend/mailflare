@@ -2,6 +2,8 @@ import { and, eq, gt, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { hashSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import { getNodeEnv } from "@/lib/runtime";
+import { normalizeCookieDomain } from "@/lib/subdomains";
 
 /**
  * Browser-wide set of signed-in accounts. Holds session tokens only; the
@@ -22,14 +24,48 @@ export function serializeAccountTokens(tokens: string[]): string {
 	return tokens.join(".");
 }
 
-export function cookieOptions(maxAge = COOKIE_MAX_AGE) {
+export function resolveCookieDomain(env?: Pick<CloudflareEnv, "COOKIE_DOMAIN">): string | undefined {
+	const raw = env?.COOKIE_DOMAIN ?? getNodeEnv()?.COOKIE_DOMAIN ?? process.env.COOKIE_DOMAIN;
+	return normalizeCookieDomain(raw) ?? undefined;
+}
+
+export function cookieOptions(maxAge = COOKIE_MAX_AGE, env?: Pick<CloudflareEnv, "COOKIE_DOMAIN">) {
+	const domain = resolveCookieDomain(env);
 	return {
 		httpOnly: true,
 		secure: process.env.NODE_ENV === "production",
 		sameSite: "lax" as const,
 		path: "/",
 		maxAge,
+		...(domain ? { domain } : {}),
 	};
+}
+
+export type CookieWritableResponse = {
+	headers?: { append: (name: string, value: string) => void };
+	cookies: { set: (name: string, value: string, options: ReturnType<typeof cookieOptions>) => unknown };
+};
+
+/**
+ * Write an auth cookie scoped to `COOKIE_DOMAIN` when configured. When switching
+ * from host-only cookies to a parent domain cookie, also expire any legacy host-only
+ * cookie of the same name so browsers never shadow the updated shared session (RFC 6265).
+ */
+export function setScopedCookie(
+	response: CookieWritableResponse,
+	name: string,
+	value: string,
+	maxAge = COOKIE_MAX_AGE,
+	env?: Pick<CloudflareEnv, "COOKIE_DOMAIN">,
+): void {
+	const opts = cookieOptions(maxAge, env);
+	response.cookies.set(name, value, opts);
+	if (opts.domain && response.headers) {
+		response.headers.append(
+			"Set-Cookie",
+			`${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${opts.secure ? "; Secure" : ""}`,
+		);
+	}
 }
 
 export type AccountSummary = {
@@ -88,13 +124,13 @@ export async function addAccountToken(
  */
 export async function rememberLogin(
 	env: CloudflareEnv,
-	response: { cookies: { set: (name: string, value: string, options: ReturnType<typeof cookieOptions>) => unknown } },
+	response: CookieWritableResponse,
 	existing: string | undefined,
 	token: string,
 	previousActive?: string,
 ): Promise<void> {
 	try {
-		response.cookies.set(ACCOUNTS_COOKIE, await addAccountToken(env, existing, token, previousActive), cookieOptions());
+		setScopedCookie(response, ACCOUNTS_COOKIE, await addAccountToken(env, existing, token, previousActive), COOKIE_MAX_AGE, env);
 	} catch (error) {
 		console.error("Could not record signed-in account", error);
 	}

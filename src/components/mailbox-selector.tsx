@@ -1,8 +1,9 @@
 "use client";
 import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AppLink, navigateAppHref, useAppHosts } from "@/components/app-hosts-provider";
+import { buildLoginRedirectUrl } from "@/lib/subdomains";
 import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
@@ -147,6 +148,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	const { selectedMailbox, setSelectedMailbox, mailboxes, isLoading } = useSelectedMailbox();
 	const pathname = usePathname();
 	const router = useRouter();
+	const { config: hostsConfig, currentOrigin } = useAppHosts();
 	const [open, setOpen] = useState(false);
 	const [user, setUser] = useState<MailboxSelectorUser | null>(initialUser ?? null);
 	const [hasAvatar, setHasAvatar] = useState(!!initialUser?.hasAvatar);
@@ -284,7 +286,14 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 	async function logout() {
 		const switched = await logoutClientSession();
 		setOpen(false);
-		router.replace(switched ? "/inbox" : "/login");
+		if (!switched && typeof window !== "undefined") {
+			const loginUrl = buildLoginRedirectUrl(hostsConfig, window.location.href);
+			if (/^https?:\/\//i.test(loginUrl)) {
+				window.location.assign(loginUrl);
+				return;
+			}
+		}
+		navigateAppHref(router, switched ? "/inbox" : "/login", hostsConfig, currentOrigin, "replace");
 		router.refresh();
 	}
 
@@ -302,14 +311,21 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 		const error = await switchBrowserAccount(userId);
 		setOpen(false);
 		if (error) {
-			router.push("/login?add=1");
+			if (typeof window !== "undefined") {
+				const addUrl = buildLoginRedirectUrl(hostsConfig, window.location.href, true);
+				if (/^https?:\/\//i.test(addUrl)) {
+					window.location.assign(addUrl);
+					return;
+				}
+			}
+			navigateAppHref(router, "/login?add=1", hostsConfig, currentOrigin, "push");
 			return;
 		}
 		const [nextUser, accounts] = await Promise.all([fetchCurrentUser(), fetchBrowserAccounts()]);
 		setUser(nextUser);
 		setHasAvatar(!!nextUser?.hasAvatar);
 		setBrowserAccounts(accounts);
-		router.replace("/inbox");
+		navigateAppHref(router, "/inbox", hostsConfig, currentOrigin, "replace");
 		router.refresh();
 	}
 
@@ -341,19 +357,19 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 					{triggerAvatar}
 				</button>
 			) : (
-				<Link
+				<AppLink
 					href="/inbox"
 					className="inline-flex rounded-full p-1 transition-colors hover:bg-neutral-200"
 					aria-label={t("navigation.inbox")}
 				>
 					{triggerAvatar}
-				</Link>
+				</AppLink>
 			)}
 
 			{open && (
 				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-neutral-200 bg-[#eef3fb] p-3 shadow-2xl shadow-neutral-900/20 max-h-[82vh] overflow-y-auto z-90">
 					<div className="rounded-[22px] bg-white px-2 py-2">
-						<Link
+						<AppLink
 							href="/inbox"
 							onClick={() => setOpen(false)}
 							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-blue-50 active:bg-blue-50"
@@ -385,7 +401,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 								</p>
 							</div>
 							<Check className="h-5 w-5 shrink-0 text-blue-600" />
-						</Link>
+						</AppLink>
 						{otherMailboxes.length > 0 && (
 							<div className="mt-3 border-t border-neutral-100 pt-2">
 								<button
@@ -408,7 +424,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 											onSelect={() => {
 												setSelectedMailbox(mailbox);
 												setOpen(false);
-												router.push("/inbox");
+												navigateAppHref(router, "/inbox", hostsConfig, currentOrigin, "push");
 											}}
 										/>
 									);
@@ -457,20 +473,20 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 									</Tooltip>
 								</div>
 							))}
-							<Link
+							<AppLink
 								href="/login?add=1"
 								onClick={() => setOpen(false)}
 								className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-blue-50 active:bg-blue-50"
 							>
 								<UserPlus size={18} className="text-neutral-600" />
 								{t("account.addAnother")}
-							</Link>
+							</AppLink>
 						</div>
 					</div>
 
 					<div className="mt-2 overflow-hidden rounded-[22px] bg-white">
 						{user?.role === "admin" && (
-							<Link
+							<AppLink
 								href="/admin"
 								onClick={() => setOpen(false)}
 								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-neutral-800 hover:bg-[#f2f6fc] ${adminActive ? "bg-blue-50" : ""}`}
@@ -478,7 +494,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 								<ShieldCheck size={18} className="text-neutral-600" />
 								{t("account.admin")}
 								{adminActive && <Check className="ml-auto h-4 w-4 text-blue-600" />}
-							</Link>
+							</AppLink>
 						)}
 						<button
 							type="button"

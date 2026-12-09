@@ -12,4 +12,6 @@ export type AuthGuardProps = {
 	requireFeature?: "calendar" | "drive";
 	/** Public page that stays usable while signed in (adding another account). */
 	allowAuthenticated?: boolean;
+	/** Explicit safe redirect target after sign-in / when already signed in on a public auth route. */
+	authenticatedRedirect?: string;
 };

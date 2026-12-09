@@ -27,7 +27,7 @@ import {
 	submitPasskeyMfa,
 } from "./utils";
 
-export function LoginClient({ adding = false }: { adding?: boolean }) {
+export function LoginClient({ adding = false, nextUrl }: { adding?: boolean; nextUrl?: string }) {
   const { t } = useLanguage();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -40,9 +40,14 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
   const runningRef = useRef(false);
 
   const finish = useCallback((redirect?: string) => {
-    router.replace(redirect ?? "/inbox");
+    const target = nextUrl || redirect || "/inbox";
+    if (/^https?:\/\//i.test(target) && typeof window !== "undefined") {
+      window.location.assign(target);
+      return;
+    }
+    router.replace(target);
     router.refresh();
-  }, [router]);
+  }, [router, nextUrl]);
 
   // Offer saved passkeys through the browser's credential picker. This is
   // conditional mediation: it never opens a modal on its own.

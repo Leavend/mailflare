@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { navigateAppHref, useAppHosts } from "@/components/app-hosts-provider";
 import {
   Inbox,
   Star,
@@ -59,6 +60,7 @@ export function ShortcutsProvider({
 }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const { config: hostsConfig, currentOrigin } = useAppHosts();
   const { openComposer } = useCompose();
   const {
     enabled: shortcutsEnabled,
@@ -145,49 +147,49 @@ export function ShortcutsProvider({
         key: "g i",
         label: t("shortcut.goInbox"),
         category: "Navigation",
-        action: () => router.push("/inbox"),
+        action: () => navigateAppHref(router, "/inbox", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g s",
         label: t("shortcut.goStarred"),
         category: "Navigation",
-        action: () => router.push("/starred"),
+        action: () => navigateAppHref(router, "/starred", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g z",
         label: t("shortcut.goSnoozed"),
         category: "Navigation",
-        action: () => router.push("/snoozed"),
+        action: () => navigateAppHref(router, "/snoozed", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g t",
         label: t("shortcut.goSent"),
         category: "Navigation",
-        action: () => router.push("/sent"),
+        action: () => navigateAppHref(router, "/sent", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g d",
         label: t("shortcut.goDrafts"),
         category: "Navigation",
-        action: () => router.push("/drafts"),
+        action: () => navigateAppHref(router, "/drafts", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g a",
         label: t("shortcut.goArchived"),
         category: "Navigation",
-        action: () => router.push("/archived"),
+        action: () => navigateAppHref(router, "/archived", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g !",
         label: t("shortcut.goSpam"),
         category: "Navigation",
-        action: () => router.push("/spam"),
+        action: () => navigateAppHref(router, "/spam", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "g x",
         label: t("shortcut.goTrash"),
         category: "Navigation",
-        action: () => router.push("/trash"),
+        action: () => navigateAppHref(router, "/trash", hostsConfig, currentOrigin, "push"),
       },
       {
         key: "escape",
@@ -200,7 +202,7 @@ export function ShortcutsProvider({
       },
       ...customShortcuts,
     ];
-  }, [router, openComposer, customShortcuts, t]);
+  }, [router, openComposer, customShortcuts, t, hostsConfig, currentOrigin]);
 
   useHotkeys(baseShortcuts, { enabled: shortcutsEnabled && !shortcutsPreferenceLoading });
 
@@ -222,7 +224,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Inbox,
         shortcut: "g i",
-        perform: () => router.push("/inbox"),
+        perform: () => navigateAppHref(router, "/inbox", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-starred",
@@ -230,7 +232,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Star,
         shortcut: "g s",
-        perform: () => router.push("/starred"),
+        perform: () => navigateAppHref(router, "/starred", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-snoozed",
@@ -238,7 +240,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Clock,
         shortcut: "g z",
-        perform: () => router.push("/snoozed"),
+        perform: () => navigateAppHref(router, "/snoozed", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-sent",
@@ -246,7 +248,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Send,
         shortcut: "g t",
-        perform: () => router.push("/sent"),
+        perform: () => navigateAppHref(router, "/sent", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-drafts",
@@ -254,7 +256,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: FileText,
         shortcut: "g d",
-        perform: () => router.push("/drafts"),
+        perform: () => navigateAppHref(router, "/drafts", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-archived",
@@ -262,7 +264,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Archive,
         shortcut: "g a",
-        perform: () => router.push("/archived"),
+        perform: () => navigateAppHref(router, "/archived", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-spam",
@@ -270,7 +272,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: ShieldAlert,
         shortcut: "g !",
-        perform: () => router.push("/spam"),
+        perform: () => navigateAppHref(router, "/spam", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "nav-trash",
@@ -278,7 +280,7 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Trash2,
         shortcut: "g x",
-        perform: () => router.push("/trash"),
+        perform: () => navigateAppHref(router, "/trash", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "settings-account",
@@ -286,7 +288,7 @@ export function ShortcutsProvider({
         subtitle: t("palette.accountSubtitle"),
         category: "Settings",
         icon: Settings,
-        perform: () => router.push("/settings/account"),
+        perform: () => navigateAppHref(router, "/settings/account", hostsConfig, currentOrigin, "push"),
       },
       {
         id: "show-help",
@@ -300,7 +302,7 @@ export function ShortcutsProvider({
     ];
 
     return [...builtins, ...customCommands];
-  }, [router, openComposer, customCommands, t]);
+  }, [router, openComposer, customCommands, t, hostsConfig, currentOrigin]);
 
   return (
     <ShortcutsContext.Provider

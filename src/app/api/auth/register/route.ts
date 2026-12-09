@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { mailboxes, users } from "@/db/schema";
 import { hashPassword, PASSWORDLESS_PASSWORD_HASH } from "@/lib/auth/password";
 import { hasAdminAccount } from "@/lib/auth/setup";
+import { setScopedCookie } from "@/lib/auth/accounts";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { createEnrollmentGrant, SETUP_COOKIE } from "@/lib/auth/webauthn/grants";
 import { newId } from "@/lib/ids";
@@ -143,12 +144,6 @@ export async function POST(request: Request) {
 			maxAge: 24 * 60 * 60,
 		});
 	}
-	response.cookies.set(SESSION_COOKIE, "", {
-		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
-		sameSite: "lax",
-		path: "/",
-		maxAge: 0,
-	});
+	setScopedCookie(response, SESSION_COOKIE, "", 0, env);
 	return response;
 }

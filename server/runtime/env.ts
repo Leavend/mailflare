@@ -72,6 +72,10 @@ export function createNodeRuntime(): NodeRuntime {
 		// Marks the runtime for the few places that must behave differently.
 		MAILFLARE_RUNTIME: "node",
 		APP_URL: optional("APP_URL")?.replace(/\/$/, ""),
+		DRIVE_URL: optional("DRIVE_URL")?.replace(/\/$/, ""),
+		CALENDAR_URL: optional("CALENDAR_URL")?.replace(/\/$/, ""),
+		CONTACTS_URL: optional("CONTACTS_URL")?.replace(/\/$/, ""),
+		COOKIE_DOMAIN: optional("COOKIE_DOMAIN"),
 		// Whether a reverse proxy sits in front: its x-forwarded-proto is then trusted (server/index.ts).
 		TRUST_PROXY: optional("TRUST_PROXY"),
 		INBOUND_WEBHOOK_SECRET: optional("INBOUND_WEBHOOK_SECRET"),

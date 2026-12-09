@@ -1,4 +1,5 @@
 import { getNodeEnv, isVercelRuntime } from "@/lib/runtime";
+import { getAllowedAppOrigins } from "@/lib/subdomains";
 
 /**
  * The origin browsers use to reach this app, which a same-origin request must carry.
@@ -42,18 +43,29 @@ export function expectedRequestOrigin(request: Request): string {
 	}
 }
 
+export function expectedRequestOrigins(request: Request): Set<string> {
+	const env = getNodeEnv();
+	if (!isVercelRuntime() && env?.MAILFLARE_RUNTIME === "node") {
+		const configured = getAllowedAppOrigins(env);
+		if (configured.size > 0) return configured;
+	}
+	return new Set([expectedRequestOrigin(request)]);
+}
+
 /**
  * Strict same-origin test for a state-changing browser request that authenticates by cookie.
  * The request must prove it comes from this app's own pages: `Sec-Fetch-Site: same-origin`, or an
- * `Origin` equal to the expected origin. A missing Origin is not accepted on its own (a form post
+ * `Origin` equal to an allowed app origin. A missing Origin is not accepted on its own (a form post
  * from a sibling subdomain or an old client may omit it), and `same-site` never is.
  */
-export function isSameOriginRequest(request: Request, expectedOrigin: string = expectedRequestOrigin(request)): boolean {
+export function isSameOriginRequest(request: Request, expectedOrigin?: string): boolean {
 	const fetchSite = request.headers.get("Sec-Fetch-Site");
 	if (fetchSite === "same-origin") return true;
 	if (fetchSite === "cross-site" || fetchSite === "same-site") return false;
 	const origin = request.headers.get("Origin");
-	return origin !== null && origin === expectedOrigin;
+	if (origin === null) return false;
+	if (expectedOrigin !== undefined) return origin === expectedOrigin;
+	return expectedRequestOrigins(request).has(origin);
 }
 
 /**

@@ -4,10 +4,10 @@ import { getEnv } from "@/lib/cloudflare";
 import { isSameOriginRequest } from "@/lib/auth/origin";
 import {
 	ACCOUNTS_COOKIE,
-	cookieOptions,
 	parseAccountTokens,
 	resolveAccounts,
 	serializeAccountTokens,
+	setScopedCookie,
 } from "@/lib/auth/accounts";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 
@@ -29,8 +29,8 @@ export async function POST(request: Request) {
 
 	const response = NextResponse.json({ ok: true, token: target.token, redirect: "/inbox" });
 	response.headers.set("Cache-Control", "no-store");
-	response.cookies.set(SESSION_COOKIE, target.token, cookieOptions());
+	setScopedCookie(response, SESSION_COOKIE, target.token, undefined, env);
 	// Prune dead entries while we are here.
-	response.cookies.set(ACCOUNTS_COOKIE, serializeAccountTokens(accounts.map((account) => account.token)), cookieOptions());
+	setScopedCookie(response, ACCOUNTS_COOKIE, serializeAccountTokens(accounts.map((account) => account.token)), undefined, env);
 	return response;
 }

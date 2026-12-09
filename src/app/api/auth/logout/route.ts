@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getEnv } from "@/lib/cloudflare";
 import { deleteSession, getUserFromSession, SESSION_COOKIE } from "@/lib/auth/session";
-import { ACCOUNTS_COOKIE, cookieOptions, parseAccountTokens, resolveAccounts, serializeAccountTokens } from "@/lib/auth/accounts";
+import { ACCOUNTS_COOKIE, parseAccountTokens, resolveAccounts, serializeAccountTokens, setScopedCookie } from "@/lib/auth/accounts";
 import { recordAuthActivity } from "@/lib/auth/activity";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 
@@ -27,11 +27,13 @@ export async function POST(request: Request) {
 	const next = remaining[remaining.length - 1];
 	const response = NextResponse.json({ ok: true, ...(next ? { token: next.token, redirect: "/inbox" } : {}) });
 	response.headers.set("Cache-Control", "no-store");
-	response.cookies.set(SESSION_COOKIE, next?.token ?? "", cookieOptions(next ? undefined : 0));
-	response.cookies.set(
+	setScopedCookie(response, SESSION_COOKIE, next?.token ?? "", next ? undefined : 0, env);
+	setScopedCookie(
+		response,
 		ACCOUNTS_COOKIE,
 		serializeAccountTokens(remaining.map((account) => account.token)),
-		cookieOptions(remaining.length ? undefined : 0),
+		remaining.length ? undefined : 0,
+		env,
 	);
 	return response;
 }
