@@ -180,12 +180,12 @@ test("activate works without navigation preload support", async () => {
 });
 
 test("activate deletes only older offline caches of this app", async () => {
-	const { listeners, calls } = loadWorker({ existing: ["mailflare-offline-v1", "mailflare-offline-v2", "other-cache", "mailflare-offline-v0"], inCache: true });
+	const { listeners, calls } = loadWorker({ existing: ["mailflare-offline-v1", "mailflare-offline-v2", "mailflare-offline-v3", "other-cache", "mailflare-offline-v0"], inCache: true });
 	const event = {};
 	const pending = extendable(event);
 	listeners.get("activate")(event);
 	await pending();
-	assert.deepEqual(calls.deleted.sort(), ["mailflare-offline-v0", "mailflare-offline-v1"]);
+	assert.deepEqual(calls.deleted.sort(), ["mailflare-offline-v0", "mailflare-offline-v1", "mailflare-offline-v2"]);
 });
 
 test("activate re-adds the offline page when the cache lacks it, without blocking", async () => {
@@ -215,4 +215,16 @@ test("the fetch handler never writes responses into the cache", async () => {
 	listeners.get("fetch")({ request, respondWith: (value) => (responded = value) });
 	await responded;
 	assert.equal(calls.put.length, 0);
+});
+
+test("auth, root, and cross-subdomain navigations bypass SW interception cleanly", () => {
+	const { listeners } = loadWorker();
+	for (const path of ["/", "/login?next=https%3A%2F%2Fdrive.example.com%2Fdrive", "/api/auth/sso-sync", "/drive", "/calendar/week", "/booking/abc", "/contacts"]) {
+		listeners.get("fetch")({
+			request: { url: `https://mail.example.com${path}`, mode: "navigate", method: "GET" },
+			respondWith() {
+				assert.fail(`Expected SW fetch bypass for ${path}`);
+			},
+		});
+	}
 });

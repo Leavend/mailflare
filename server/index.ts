@@ -13,7 +13,7 @@ import { processImportJob } from "@/lib/import/jobs";
 import { handleDavRequest, isDavPath } from "@/lib/dav/handler";
 import { guardMtaStsHost, hostnameOf, isMtaStsHost } from "@/lib/deliverability/mta-sts";
 import { applyPendingMigrations } from "@/lib/migrations/service";
-import { getAllowedAppOrigins, getSubdomainConfigFromEnv, resolveSubdomainRedirect } from "@/lib/subdomains";
+import { getAllowedAppOrigins, getSubdomainConfigFromEnv, resolveSubdomainRedirect, type SubdomainConfig } from "@/lib/subdomains";
 import { isImportJobMessage, isInboundQueueMessage, isWebhookRetryMessage } from "../worker-utils";
 import { createNodeRuntime } from "./runtime/env";
 import { resolveMaxHeaderSize } from "./runtime/http-options";
@@ -23,6 +23,28 @@ import { installPublicFetch } from "./runtime/public-fetch";
 import { applyMigrations } from "./runtime/migrate";
 import { startScheduler } from "./runtime/scheduler";
 import { startSmtpListener } from "./runtime/smtp";
+
+function maybeRedirectSubdomain(
+	requestHost: string,
+	parsedUrl: ReturnType<typeof parse>,
+	method: string | undefined,
+	isRsc: boolean,
+	config: SubdomainConfig,
+	response: import("node:http").ServerResponse,
+): boolean {
+	const redirectLocation = resolveSubdomainRedirect({
+		host: requestHost,
+		pathname: parsedUrl.pathname,
+		search: parsedUrl.search,
+		method,
+		isRsc,
+		config,
+	});
+	if (!redirectLocation) return false;
+	response.writeHead(302, { Location: redirectLocation, "Cache-Control": "no-store", Vary: "Host" });
+	response.end();
+	return true;
+}
 
 /**
  * The self-hosted entrypoint: one Node process serving the Next app, the
@@ -95,23 +117,8 @@ async function main() {
 		delete request.headers["x-mailflare-client-ip"];
 		if (clientIp) request.headers["x-mailflare-client-ip"] = clientIp;
 		const parsedUrl = parse(request.url ?? "/", true);
-		const redirectLocation = resolveSubdomainRedirect({
-			host: requestHost,
-			pathname: parsedUrl.pathname,
-			search: parsedUrl.search,
-			method: request.method,
-			isRsc: Boolean(request.headers["rsc"] || "_rsc" in parsedUrl.query),
-			config: subdomainConfig,
-		});
-		if (redirectLocation) {
-			response.writeHead(302, {
-				Location: redirectLocation,
-				"Cache-Control": "no-store",
-				Vary: "Host",
-			});
-			response.end();
-			return;
-		}
+		const isRsc = Boolean(request.headers["rsc"] || "_rsc" in parsedUrl.query);
+		if (maybeRedirectSubdomain(requestHost, parsedUrl, request.method, isRsc, subdomainConfig, response)) return;
 		// CalDAV/CardDAV: PROPFIND and REPORT cannot be Next route handlers, so they are served before Next.
 		if (isDavPath(parsedUrl.pathname ?? "")) return void serveFetch(handleDavRequest, request, response, env);
 		void handle(request, response, parsedUrl);

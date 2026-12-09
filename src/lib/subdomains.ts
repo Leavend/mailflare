@@ -12,6 +12,17 @@ export type SubdomainConfig = {
 	cookieDomain: string | null;
 };
 
+export type LoginRedirectOptions = boolean | { addAccount?: boolean; ssoReset?: boolean };
+
+export type SubdomainRedirectOptions = {
+	host: string | null | undefined;
+	pathname: string | null | undefined;
+	search?: string | null | undefined;
+	method?: string | null | undefined;
+	isRsc?: boolean | undefined;
+	config: SubdomainConfig;
+};
+
 export const EMPTY_SUBDOMAIN_CONFIG: SubdomainConfig = {
 	mailOrigin: null,
 	driveOrigin: null,
@@ -39,46 +50,12 @@ type SubdomainEnvLike = {
 };
 
 const MAIL_PATH_PREFIXES = [
-	"/inbox",
-	"/compose",
-	"/sent",
-	"/drafts",
-	"/starred",
-	"/snoozed",
-	"/scheduled",
-	"/archived",
-	"/spam",
-	"/trash",
-	"/promotions",
-	"/folders",
-	"/subscriptions",
-	"/rules",
-	"/import-export",
-	"/agent",
-	"/settings",
-	"/admin",
-	"/accounts",
-	"/mailboxes",
-	"/domains",
-	"/deliverability",
-	"/branding",
-	"/backups",
-	"/audit-logs",
-	"/general",
-	"/licenses",
-	"/routing",
-	"/spam-filter",
-	"/webhooks",
-	"/activity",
-	"/ai-usage",
-	"/api-keys",
-	"/login",
-	"/register",
-	"/setup",
-	"/forgot-password",
-	"/reset-password",
-	"/onboarding",
-	"/backup-recovery",
+	"/inbox", "/compose", "/sent", "/drafts", "/starred", "/snoozed", "/scheduled",
+	"/archived", "/spam", "/trash", "/promotions", "/folders", "/subscriptions", "/rules",
+	"/import-export", "/agent", "/settings", "/admin", "/accounts", "/mailboxes", "/domains",
+	"/deliverability", "/branding", "/backups", "/audit-logs", "/general", "/licenses", "/routing",
+	"/spam-filter", "/webhooks", "/activity", "/ai-usage", "/api-keys", "/login", "/register",
+	"/setup", "/forgot-password", "/reset-password", "/onboarding", "/backup-recovery",
 ] as const;
 
 const DRIVE_PATH_PREFIXES = ["/drive"] as const;
@@ -87,17 +64,8 @@ const CONTACTS_PATH_PREFIXES = ["/contacts"] as const;
 
 const BYPASS_EXACT_PATHS = new Set(["/sw.js", "/manifest.webmanifest", "/manifest.json", "/favicon.ico", "/robots.txt"]);
 const BYPASS_PREFIXES = [
-	"/api",
-	"/_next",
-	"/dav",
-	"/.well-known",
-	"/jmap",
-	"/mcp",
-	"/manifest",
-	"/favicon",
-	"/icon-",
-	"/apple-touch-icon",
-	"/locales",
+	"/api", "/_next", "/dav", "/.well-known", "/jmap", "/mcp",
+	"/manifest", "/favicon", "/icon-", "/apple-touch-icon", "/locales",
 ] as const;
 
 function matchesPathPrefix(pathname: string, prefixes: readonly string[]): boolean {
@@ -110,11 +78,10 @@ function matchesPathPrefix(pathname: string, prefixes: readonly string[]): boole
 function shouldBypassRedirect(pathname: string): boolean {
 	if (BYPASS_EXACT_PATHS.has(pathname)) return true;
 	for (const prefix of BYPASS_PREFIXES) {
-		if (prefix.endsWith("-")) {
-			if (pathname.startsWith(prefix)) return true;
-			continue;
+		if (prefix.endsWith("-") && pathname.startsWith(prefix)) return true;
+		if (!prefix.endsWith("-") && (pathname === prefix || pathname.startsWith(`${prefix}/`) || pathname.startsWith(`${prefix}.`))) {
+			return true;
 		}
-		if (pathname === prefix || pathname.startsWith(`${prefix}/`) || pathname.startsWith(`${prefix}.`)) return true;
 	}
 	return false;
 }
@@ -151,18 +118,18 @@ export function normalizeOrigin(raw?: string | null): string | null {
 	}
 }
 
+/**
+ * Returns dotless Cookie Domain (RFC 6265bis best practice).
+ */
 export function normalizeCookieDomain(raw?: string | null): string | null {
-	const trimmed = raw?.trim().toLowerCase().replace(/\.+$/, "");
-	if (!trimmed) return null;
-	const host = trimmed.replace(/^\.+/, "");
+	const host = raw?.trim().toLowerCase().replace(/\.+$/, "").replace(/^\.+/, "");
 	if (!host || host === "localhost" || host.endsWith(".localhost")) return null;
-	if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return null;
-	if (!/^[a-z0-9.-]+$/.test(host)) return null;
+	if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || !/^[a-z0-9.-]+$/.test(host)) return null;
 	const labels = host.split(".");
 	if (labels.length < 2 || labels.some((label) => !label || label.startsWith("-") || label.endsWith("-"))) {
 		return null;
 	}
-	return `.${host}`;
+	return host;
 }
 
 export function getSubdomainConfigFromEnv(env?: SubdomainEnvLike | null): SubdomainConfig {
@@ -193,118 +160,103 @@ export function targetOriginForPath(pathname: string, config: SubdomainConfig): 
 	return null;
 }
 
-function matchSubdomainAppForHost(
-	reqHostname: string,
-	config: SubdomainConfig,
-): { origin: string; defaultPath: string } | null {
-	if (config.driveOrigin && reqHostname === originHostname(config.driveOrigin)) {
-		return { origin: config.driveOrigin, defaultPath: "/drive" };
-	}
-	if (config.calendarOrigin && reqHostname === originHostname(config.calendarOrigin)) {
-		return { origin: config.calendarOrigin, defaultPath: "/calendar" };
-	}
-	if (config.contactsOrigin && reqHostname === originHostname(config.contactsOrigin)) {
-		return { origin: config.contactsOrigin, defaultPath: "/contacts" };
-	}
+function matchSubdomainAppForHost(reqHostname: string, config: SubdomainConfig): { origin: string; defaultPath: string } | null {
+	if (config.driveOrigin && reqHostname === originHostname(config.driveOrigin)) return { origin: config.driveOrigin, defaultPath: "/drive" };
+	if (config.calendarOrigin && reqHostname === originHostname(config.calendarOrigin)) return { origin: config.calendarOrigin, defaultPath: "/calendar" };
+	if (config.contactsOrigin && reqHostname === originHostname(config.contactsOrigin)) return { origin: config.contactsOrigin, defaultPath: "/contacts" };
 	return null;
 }
 
-export function resolveSubdomainRedirect(options: {
-	host: string | null | undefined;
-	pathname: string | null | undefined;
-	search?: string | null | undefined;
-	method?: string | null | undefined;
-	isRsc?: boolean | undefined;
-	config: SubdomainConfig;
-}): string | null {
+function resolveSubdomainLoginRedirect(
+	subdomainOrigin: string,
+	defaultPath: string,
+	search: string,
+	mailOrigin: string | null,
+	reqHostname: string,
+): string | null {
+	if (!mailOrigin || reqHostname === originHostname(mailOrigin)) return null;
+	const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : "");
+	if (!params.has("next")) params.set("next", `${subdomainOrigin}${defaultPath}`);
+	const qs = params.toString();
+	return `${mailOrigin}/login${qs ? `?${qs}` : ""}`;
+}
+
+export function resolveSubdomainRedirect(options: SubdomainRedirectOptions): string | null {
 	const { config, isRsc } = options;
-	if (!config.driveOrigin && !config.calendarOrigin && !config.contactsOrigin) return null;
 	const method = (options.method ?? "GET").toUpperCase();
-	if (method !== "GET" && method !== "HEAD") return null;
-	if (isRsc) return null;
-
+	if ((!config.driveOrigin && !config.calendarOrigin && !config.contactsOrigin) || (method !== "GET" && method !== "HEAD") || isRsc) {
+		return null;
+	}
 	const pathname = options.pathname || "/";
-	const search = options.search ? (options.search.startsWith("?") ? options.search : `?${options.search}`) : "";
 	if (shouldBypassRedirect(pathname)) return null;
-
 	const reqHostname = normalizeHostname(options.host);
-	if (!reqHostname) return null;
-
-	const subdomainMatch = matchSubdomainAppForHost(reqHostname, config);
-	if (pathname === "/") {
-		return subdomainMatch ? `${subdomainMatch.defaultPath}${search}` : null;
+	const subdomainMatch = reqHostname ? matchSubdomainAppForHost(reqHostname, config) : null;
+	const search = options.search ? (options.search.startsWith("?") ? options.search : `?${options.search}`) : "";
+	if (pathname === "/") return subdomainMatch ? `${subdomainMatch.defaultPath}${search}` : null;
+	if (pathname === "/login" && subdomainMatch) {
+		return resolveSubdomainLoginRedirect(subdomainMatch.origin, subdomainMatch.defaultPath, search, config.mailOrigin, reqHostname);
 	}
-
-	if (pathname === "/login" && subdomainMatch && config.mailOrigin && reqHostname !== originHostname(config.mailOrigin)) {
-		const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : "");
-		if (!params.has("next")) {
-			params.set("next", `${subdomainMatch.origin}${subdomainMatch.defaultPath}`);
-		}
-		const queryString = params.toString();
-		return `${config.mailOrigin}/login${queryString ? `?${queryString}` : ""}`;
-	}
-
 	const target = targetOriginForPath(pathname, config);
-	if (!target) return null;
-	if (reqHostname === originHostname(target)) return null;
-	return `${target}${pathname}${search}`;
+	return target && reqHostname !== originHostname(target) ? `${target}${pathname}${search}` : null;
 }
 
 export function sanitizeNextRedirect(rawNext: string | null | undefined, allowedOrigins: Iterable<string>): string {
 	const trimmed = rawNext?.trim();
 	if (!trimmed || /[\x00-\x1f\\]/.test(trimmed)) return "/inbox";
-	if (trimmed.startsWith("/")) {
-		if (trimmed.startsWith("//")) return "/inbox";
-		return trimmed;
-	}
+	if (trimmed.startsWith("/")) return trimmed.startsWith("//") ? "/inbox" : trimmed;
 	try {
 		const url = new URL(trimmed);
 		if (url.protocol !== "http:" && url.protocol !== "https:") return "/inbox";
-		const allowed = new Set(allowedOrigins);
-		return allowed.has(url.origin) ? url.toString() : "/inbox";
+		return new Set(allowedOrigins).has(url.origin) ? url.toString() : "/inbox";
 	} catch {
 		return "/inbox";
 	}
 }
 
-export function resolveAppHref(
-	href: string,
-	config: SubdomainConfig,
-	currentOrigin?: string | null,
-): { href: string; external: boolean } {
+export function isCrossOriginUrl(href: string, currentOrigin?: string | null): boolean {
 	const normCurrent = normalizeOrigin(currentOrigin);
-	if (!href.startsWith("/")) {
-		try {
-			const parsed = new URL(href);
-			if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-				return { href, external: !normCurrent || parsed.origin !== normCurrent };
-			}
-		} catch {
-			// Ignore malformed or relative non-slash hrefs.
-		}
-		return { href, external: false };
+	try {
+		const parsed = new URL(href);
+		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+		return !normCurrent || parsed.origin !== normCurrent;
+	} catch {
+		return false;
 	}
+}
 
+function extractHrefPathname(href: string): string {
 	const queryIdx = href.indexOf("?");
 	const hashIdx = href.indexOf("#");
-	let splitIdx = href.length;
-	if (queryIdx >= 0) splitIdx = Math.min(splitIdx, queryIdx);
-	if (hashIdx >= 0) splitIdx = Math.min(splitIdx, hashIdx);
-	const pathname = href.slice(0, splitIdx) || "/";
+	const splitIdx = Math.min(queryIdx >= 0 ? queryIdx : href.length, hashIdx >= 0 ? hashIdx : href.length);
+	return href.slice(0, splitIdx) || "/";
+}
 
-	const target = targetOriginForPath(pathname, config);
-	if (!target) return { href, external: false };
-	if (normCurrent && target === normCurrent) return { href, external: false };
+export function resolveAppHref(href: string, config: SubdomainConfig, currentOrigin?: string | null): { href: string; external: boolean } {
+	const normCurrent = normalizeOrigin(currentOrigin);
+	if (!href.startsWith("/")) {
+		return { href, external: isCrossOriginUrl(href, normCurrent) };
+	}
+	const target = targetOriginForPath(extractHrefPathname(href), config);
+	if (!target || (normCurrent && target === normCurrent)) return { href, external: false };
 	return { href: `${target}${href}`, external: true };
 }
 
-export function buildLoginRedirectUrl(config: SubdomainConfig, currentHref: string, addAccount = false): string {
-	const fallback = addAccount ? "/login?add=1" : "/login";
-	if (!config.mailOrigin) return fallback;
-	const currentOrigin = normalizeOrigin(currentHref);
-	if (currentOrigin === config.mailOrigin) return fallback;
+function normalizeLoginOptions(options: LoginRedirectOptions = false): { addAccount: boolean; ssoReset: boolean } {
+	if (typeof options === "boolean") return { addAccount: options, ssoReset: false };
+	return { addAccount: Boolean(options.addAccount), ssoReset: Boolean(options.ssoReset) };
+}
+
+export function buildLoginRedirectUrl(config: SubdomainConfig, currentHref: string, options: LoginRedirectOptions = false): string {
+	const { addAccount, ssoReset } = normalizeLoginOptions(options);
 	const params = new URLSearchParams();
 	if (addAccount) params.set("add", "1");
+	if (ssoReset) params.set("sso_reset", "1");
+	const currentOrigin = normalizeOrigin(currentHref);
+	if (!config.mailOrigin || currentOrigin === config.mailOrigin) {
+		const qs = params.toString();
+		return `/login${qs ? `?${qs}` : ""}`;
+	}
 	if (currentOrigin) params.set("next", currentHref);
-	return `${config.mailOrigin}/login?${params.toString()}`;
+	const qs = params.toString();
+	return `${config.mailOrigin}/login${qs ? `?${qs}` : ""}`;
 }

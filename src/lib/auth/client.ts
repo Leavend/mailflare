@@ -2,6 +2,7 @@
 
 import { getUserTimeZone } from "@/lib/time/utils";
 import { clearUserTimeZonePreference } from "@/lib/time/client";
+import { clearSsoBounce, recordSsoBounce } from "@/lib/auth/sso-circuit-breaker";
 import { buildLoginRedirectUrl, getClientSubdomainConfig } from "@/lib/subdomains";
 import type {
 	AuthFetchOptions,
@@ -29,6 +30,7 @@ export function getClientSessionToken(): string | null {
 export function setClientSessionToken(token: string): void {
 	const previousToken = localStorage.getItem(SESSION_STORAGE_KEY);
 	localStorage.setItem(SESSION_STORAGE_KEY, token);
+	clearSsoBounce();
 	if (previousToken !== token) clearUserTimeZonePreference();
 	if (previousToken !== token) dispatchAuthSessionChanged(true);
 }
@@ -60,7 +62,8 @@ export async function authFetch(input: RequestInfo | URL, init: AuthFetchOptions
 
 	if (response.status === 401 && redirectOnUnauthorized && typeof window !== "undefined") {
 		clearClientSessionToken();
-		window.location.assign(buildLoginRedirectUrl(getClientSubdomainConfig(), window.location.href));
+		const bounce = recordSsoBounce(window.location.href);
+		window.location.assign(buildLoginRedirectUrl(getClientSubdomainConfig(), window.location.href, { ssoReset: !bounce.allowAutoRedirect }));
 	}
 
 	return response;

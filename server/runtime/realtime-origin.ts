@@ -1,34 +1,34 @@
 import type { IncomingHttpHeaders } from "node:http";
 
-/**
- * The Worker refuses realtime upgrades whose Origin is not the app's own (worker.ts); the Node server
- * must too, since the SameSite=Lax session cookie still rides a same-site, cross-origin handshake.
- * Allowed origins include APP_URL + configured subdomain app origins when set, otherwise the Host header
- * (https when a trusted proxy says so).
- */
-export function isRealtimeOriginAllowed(
-	headers: IncomingHttpHeaders,
-	options: { appUrl?: string; allowedOrigins?: Iterable<string>; trustProxy: boolean },
-): boolean {
+type RealtimeOriginOptions = { appUrl?: string; allowedOrigins?: Iterable<string>; trustProxy: boolean };
+
+function resolveBaseOrigin(headers: IncomingHttpHeaders, options: RealtimeOriginOptions): string | null {
 	const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 	const forwardedProto = options.trustProxy ? first(headers["x-forwarded-proto"])?.split(",")[0]?.trim() : undefined;
-	const allowed = new Set<string>(options.allowedOrigins ?? []);
-	let base: string;
 	try {
-		base = options.appUrl
+		const base = options.appUrl
 			? new URL(options.appUrl).origin
 			: `${forwardedProto === "https" ? "https" : "http"}://${first(headers.host) ?? "localhost"}`;
 		new URL(base);
-		allowed.add(base);
+		return base;
 	} catch {
-		return false;
+		return null;
 	}
+}
 
+/**
+ * Allows same-origin upgrades and explicitly configured subdomain origins for realtime sockets.
+ */
+export function isRealtimeOriginAllowed(headers: IncomingHttpHeaders, options: RealtimeOriginOptions): boolean {
+	const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+	const base = resolveBaseOrigin(headers, options);
+	if (!base) return false;
+	const allowed = new Set<string>(options.allowedOrigins ?? []);
+	allowed.add(base);
 	const fetchSite = first(headers["sec-fetch-site"]);
 	if (fetchSite === "same-origin") return true;
 	if (fetchSite === "cross-site" || fetchSite === "same-site") return false;
 	if (first(headers.authorization)?.startsWith("Bearer ")) return true;
-
 	const origin = first(headers.origin);
 	return typeof origin === "string" && allowed.has(origin);
 }

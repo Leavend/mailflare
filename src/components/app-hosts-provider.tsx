@@ -22,31 +22,23 @@ const AppHostsContext = createContext<AppHostsContextValue>({
 	currentOrigin: null,
 });
 
-export function AppHostsProvider({
-	children,
-	initialSubdomains,
-	initialOrigin = null,
-}: {
+type AppHostsProviderProps = {
 	children: React.ReactNode;
 	initialSubdomains?: SubdomainConfig;
 	initialOrigin?: string | null;
-}) {
+};
+
+export function AppHostsProvider({ children, initialSubdomains, initialOrigin = null }: AppHostsProviderProps) {
 	const config = initialSubdomains ?? EMPTY_SUBDOMAIN_CONFIG;
 	setClientSubdomainConfig(config);
 	const [currentOrigin, setCurrentOrigin] = useState<string | null>(initialOrigin);
 
 	useEffect(() => {
 		setClientSubdomainConfig(config);
-		if (typeof window !== "undefined") {
-			setCurrentOrigin(window.location.origin);
-		}
+		if (typeof window !== "undefined") setCurrentOrigin(window.location.origin);
 	}, [config]);
 
-	return (
-		<AppHostsContext.Provider value={{ config, currentOrigin }}>
-			{children}
-		</AppHostsContext.Provider>
-	);
+	return <AppHostsContext.Provider value={{ config, currentOrigin }}>{children}</AppHostsContext.Provider>;
 }
 
 export function useAppHosts(): AppHostsContextValue {
@@ -72,29 +64,9 @@ type AppLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 	href: string;
 };
 
-export function AppLink({
-	href,
-	prefetch,
-	replace,
-	scroll,
-	shallow,
-	locale,
-	...props
-}: AppLinkProps) {
+export function AppLink({ href, prefetch, replace, scroll, shallow, locale, ...props }: AppLinkProps) {
 	const { config, currentOrigin } = useAppHosts();
 	const resolved = resolveAppHref(href, config, currentOrigin);
-	if (resolved.external) {
-		return <a href={resolved.href} {...(props as ComponentProps<"a">)} />;
-	}
-	return (
-		<Link
-			href={resolved.href}
-			prefetch={prefetch}
-			replace={replace}
-			scroll={scroll}
-			shallow={shallow}
-			locale={locale}
-			{...props}
-		/>
-	);
+	if (resolved.external) return <a href={resolved.href} {...(props as ComponentProps<"a">)} />;
+	return <Link href={resolved.href} prefetch={prefetch} replace={replace} scroll={scroll} shallow={shallow} locale={locale} {...props} />;
 }

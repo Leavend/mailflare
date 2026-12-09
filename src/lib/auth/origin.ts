@@ -1,46 +1,37 @@
 import { getNodeEnv, isVercelRuntime } from "@/lib/runtime";
 import { getAllowedAppOrigins } from "@/lib/subdomains";
 
-/**
- * The origin browsers use to reach this app, which a same-origin request must carry.
- *
- * On Workers `request.url` is the public URL. On the self-hosted Node server Next builds it from the
- * bind address (`http://0.0.0.0:3000`), so the expected origin is APP_URL when set, otherwise the
- * Host header, with https only when a trusted reverse proxy (TRUST_PROXY) says so, exactly as the
- * realtime upgrade check does (server/runtime/realtime-origin.ts).
- */
-export function expectedRequestOrigin(request: Request): string {
-	const env = getNodeEnv();
-	const url = new URL(request.url);
-	// Vercel routes by Host and sets x-forwarded-proto itself, so both describe the address the browser used,
-	// including preview deployments and extra custom domains.
-	if (isVercelRuntime()) {
-		const vercelHost = request.headers.get("host")?.trim();
-		const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "http" ? "http" : "https";
-		try {
-			return vercelHost ? new URL(`${proto}://${vercelHost}`).origin : url.origin;
-		} catch {
-			return url.origin;
-		}
+function resolveVercelOrigin(request: Request, fallbackOrigin: string): string {
+	const vercelHost = request.headers.get("host")?.trim();
+	const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() === "http" ? "http" : "https";
+	try {
+		return vercelHost ? new URL(`${proto}://${vercelHost}`).origin : fallbackOrigin;
+	} catch {
+		return fallbackOrigin;
 	}
-	if (env?.MAILFLARE_RUNTIME !== "node") return url.origin;
+}
+
+function resolveNodeOrigin(request: Request, url: URL, env: NonNullable<ReturnType<typeof getNodeEnv>>): string {
 	const appUrl = env.APP_URL?.trim();
 	if (appUrl) {
-		try {
-			return new URL(appUrl).origin;
-		} catch {
-			// A malformed APP_URL falls back to the request, so the check still compares something real.
-		}
+		try { return new URL(appUrl).origin; } catch { /* fallback to request host */ }
 	}
 	const host = request.headers.get("host")?.trim();
 	const trustProxy = ["1", "true", "yes"].includes((env.TRUST_PROXY ?? "").toLowerCase());
 	const forwardedProto = trustProxy ? request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() : undefined;
 	const protocol = forwardedProto === "https" ? "https:" : url.protocol;
-	try {
-		return host ? new URL(`${protocol}//${host}`).origin : url.origin;
-	} catch {
-		return url.origin;
-	}
+	try { return host ? new URL(`${protocol}//${host}`).origin : url.origin; } catch { return url.origin; }
+}
+
+/**
+ * The origin browsers use to reach this app, which a same-origin request must carry.
+ */
+export function expectedRequestOrigin(request: Request): string {
+	const env = getNodeEnv();
+	const url = new URL(request.url);
+	if (isVercelRuntime()) return resolveVercelOrigin(request, url.origin);
+	if (env?.MAILFLARE_RUNTIME !== "node") return url.origin;
+	return resolveNodeOrigin(request, url, env);
 }
 
 export function expectedRequestOrigins(request: Request): Set<string> {

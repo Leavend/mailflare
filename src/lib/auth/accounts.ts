@@ -51,6 +51,17 @@ export type CookieWritableResponse = {
  * from host-only cookies to a parent domain cookie, also expire any legacy host-only
  * cookie of the same name so browsers never shadow the updated shared session (RFC 6265).
  */
+export function formatSetCookieHeader(name: string, value: string, options: ReturnType<typeof cookieOptions>): string {
+	const parts = [`${name}=${encodeURIComponent(value)}`, `Path=${options.path}`];
+	if (options.domain) parts.push(`Domain=${options.domain}`);
+	parts.push(`Max-Age=${options.maxAge}`);
+	parts.push(`Expires=${new Date(options.maxAge > 0 ? Date.now() + options.maxAge * 1000 : 0).toUTCString()}`);
+	if (options.httpOnly) parts.push("HttpOnly");
+	parts.push("SameSite=Lax");
+	if (options.secure) parts.push("Secure");
+	return parts.join("; ");
+}
+
 export function setScopedCookie(
 	response: CookieWritableResponse,
 	name: string,
@@ -59,13 +70,15 @@ export function setScopedCookie(
 	env?: Pick<CloudflareEnv, "COOKIE_DOMAIN">,
 ): void {
 	const opts = cookieOptions(maxAge, env);
-	response.cookies.set(name, value, opts);
-	if (opts.domain && response.headers) {
-		response.headers.append(
-			"Set-Cookie",
-			`${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${opts.secure ? "; Secure" : ""}`,
-		);
+	if (response.headers) {
+		response.headers.append("Set-Cookie", formatSetCookieHeader(name, value, opts));
+		if (opts.domain) {
+			const { domain: _ignored, ...hostOnlyOpts } = opts;
+			response.headers.append("Set-Cookie", formatSetCookieHeader(name, "", { ...hostOnlyOpts, maxAge: 0 }));
+		}
+		return;
 	}
+	response.cookies.set(name, value, opts);
 }
 
 export type AccountSummary = {
@@ -77,6 +90,20 @@ export type AccountSummary = {
 	token: string;
 };
 
+function mapResolvedAccounts(
+	tokens: string[],
+	hashes: string[],
+	byHash: Map<string, typeof users.$inferSelect>,
+): AccountSummary[] {
+	const accounts: AccountSummary[] = [];
+	for (let i = 0; i < tokens.length; i++) {
+		const user = byHash.get(hashes[i]);
+		if (!user || user.disabled) continue;
+		accounts.push({ userId: user.id, email: user.email, name: user.name, hasAvatar: !!user.avatarKey, avatarKey: user.avatarKey, token: tokens[i] });
+	}
+	return accounts;
+}
+
 /** Resolve tokens to live, enabled users; dead tokens are dropped. */
 export async function resolveAccounts(env: CloudflareEnv, tokens: string[]): Promise<AccountSummary[]> {
 	if (tokens.length === 0) return [];
@@ -87,21 +114,7 @@ export async function resolveAccounts(env: CloudflareEnv, tokens: string[]): Pro
 		.from(sessions)
 		.innerJoin(users, eq(users.id, sessions.userId))
 		.where(and(inArray(sessions.tokenHash, hashes), gt(sessions.expiresAt, new Date())));
-	const byHash = new Map(rows.map((row) => [row.tokenHash, row.user]));
-	const accounts: AccountSummary[] = [];
-	for (let i = 0; i < tokens.length; i++) {
-		const user = byHash.get(hashes[i]);
-		if (!user || user.disabled) continue;
-		accounts.push({
-			userId: user.id,
-			email: user.email,
-			name: user.name,
-			hasAvatar: !!user.avatarKey,
-			avatarKey: user.avatarKey,
-			token: tokens[i],
-		});
-	}
-	return accounts;
+	return mapResolvedAccounts(tokens, hashes, new Map(rows.map((row) => [row.tokenHash, row.user])));
 }
 
 /** Add `token` to the set, replacing older entries for the same user. */

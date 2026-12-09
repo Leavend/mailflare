@@ -12,37 +12,35 @@ function getBearerToken(request?: Request): string | undefined {
 	return token || undefined;
 }
 
-export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
-	// Every handler that authenticates by cookie resolves the user here, so this is the one place that
-	// stops a cross-site or same-site-sibling page from riding the cookie on a state-changing request.
-	// Checked synchronously before any `await` so runtime env and origin state remain bound to the request,
-	// and before trusting any cookie. Bearer tokens are exempt inside hasValidSessionMutationOrigin.
-	if (request && MUTATING_METHODS.has(request.method.toUpperCase()) && !hasValidSessionMutationOrigin(request)) return null;
+async function resolveActiveUser(env: CloudflareEnv, token: string | undefined) {
+	const user = await getUserFromSession(env, token);
+	return user && !user.disabled && !user.deletedAt ? user : null;
+}
 
+type CookieStoreLike = {
+	get: (name: string) => { value: string } | undefined;
+	getAll?: (name: string) => Array<{ value: string }>;
+};
+
+export async function resolveCookieUser(env: CloudflareEnv, jar: CookieStoreLike) {
+	const entries = jar.getAll?.(SESSION_COOKIE).map((cookie) => cookie.value) ?? [jar.get(SESSION_COOKIE)?.value];
+	for (const token of entries) {
+		const user = await resolveActiveUser(env, token);
+		if (user) return user;
+	}
+	return null;
+}
+
+export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
+	if (request && MUTATING_METHODS.has(request.method.toUpperCase()) && !hasValidSessionMutationOrigin(request)) return null;
 	const bearerToken = getBearerToken(request);
 	if (request?.headers.get("Sec-Fetch-Site") === "same-origin") {
-		const jar = await cookies();
-		const cookieToken = jar.get(SESSION_COOKIE)?.value;
-		if (cookieToken) {
-			const cookieUser = await getUserFromSession(env, cookieToken);
-			if (cookieUser && !cookieUser.disabled && !cookieUser.deletedAt) return cookieUser;
-		}
-		if (bearerToken) {
-			const user = await getUserFromSession(env, bearerToken);
-			return user?.disabled || user?.deletedAt ? null : user;
-		}
-		return null;
+		const cookieUser = await resolveCookieUser(env, await cookies());
+		if (cookieUser) return cookieUser;
+		return bearerToken ? resolveActiveUser(env, bearerToken) : null;
 	}
-
-	if (bearerToken) {
-		const user = await getUserFromSession(env, bearerToken);
-		return user?.disabled || user?.deletedAt ? null : user;
-	}
-
-	const jar = await cookies();
-	const token = jar.get(SESSION_COOKIE)?.value;
-	const user = await getUserFromSession(env, token);
-	return user?.disabled || user?.deletedAt ? null : user;
+	if (bearerToken) return resolveActiveUser(env, bearerToken);
+	return resolveCookieUser(env, await cookies());
 }
 
 export async function requireUser(env: CloudflareEnv, request?: Request) {
