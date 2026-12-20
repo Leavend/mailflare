@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2, RotateCcw, X } from "@/components/icons";
+import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2, RefreshCw, X } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { formatDriveSize } from "@/lib/drive/utils";
 import { formatUploadEta, formatUploadSpeed } from "./drive-upload-metrics";
@@ -52,7 +52,7 @@ function UploadPanelHeader({ summary, collapsed, onToggle, onClose, t }: { summa
 			</div>
 			<div className="flex shrink-0 items-center gap-0.5">
 				<button type="button" onClick={onToggle} aria-label={t(collapsed ? "drive.uploadExpand" : "drive.uploadMinimize")} className={btnCls}>{collapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</button>
-				<button type="button" onClick={onClose} disabled={summary.active > 0} aria-label={t("navigation.close")} className={clsx(btnCls, "disabled:invisible")}><X size={15} /></button>
+				{summary.active === 0 && <button type="button" onClick={onClose} aria-label={t("navigation.close")} className={btnCls}><X size={15} /></button>}
 			</div>
 		</header>
 	);
@@ -84,7 +84,7 @@ function UploadRowActions({ entry, t, onCancel, onRetry }: RowProps) {
 		return (
 			<div className="flex shrink-0 items-center gap-1">
 				{entry.status === "failed" && <AlertCircle size={15} className="text-red-600" aria-hidden="true" />}
-				<button type="button" onClick={() => onRetry(entry.id)} aria-label={t(entry.status === "cancelled" ? "drive.uploadResume" : "drive.uploadRetry")} className="flex h-6 w-6 items-center justify-center rounded-full text-blue-600 transition-transform duration-150 hover:bg-blue-50 active:scale-[0.97]"><RotateCcw size={14} /></button>
+				<button type="button" onClick={() => onRetry(entry.id)} aria-label={t(entry.status === "cancelled" ? "drive.uploadResume" : "drive.uploadRetry")} className="flex h-6 w-6 items-center justify-center rounded-full text-blue-600 transition-transform duration-150 hover:bg-blue-50 active:scale-[0.97]"><RefreshCw size={14} /></button>
 			</div>
 		);
 	}
