@@ -6,7 +6,8 @@ import { authorizeDrive } from "@/lib/drive/auth";
 import { getDriveItem, getDriveRole, toDriveItemDtos } from "@/lib/drive/access";
 import { getDriveStorageLimit, getDriveStorageUsed } from "@/lib/drive/storage";
 import { isVercelRuntime } from "@/lib/runtime";
-import { canEditDrive, DRIVE_MAX_FILE_BYTES, DRIVE_MAX_PARTS, DRIVE_PART_BYTES, DRIVE_UPLOAD_RESUME_MS, DRIVE_VERCEL_PART_BYTES, driveObjectKey, normalizeDriveName } from "@/lib/drive/utils";
+import { selectDrivePartBytes } from "@/lib/drive/upload-tuning";
+import { canEditDrive, DRIVE_MAX_FILE_BYTES, DRIVE_MAX_PARTS, DRIVE_UPLOAD_RESUME_MS, driveObjectKey, normalizeDriveName } from "@/lib/drive/utils";
 
 /** Unfinished uploads that count against the signed-in user's storage, whoever started them. */
 export async function GET(request: Request) {
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 	const size = typeof body.size === "number" && Number.isInteger(body.size) && body.size >= 0 ? body.size : null;
 	const name = normalizeDriveName(body.name) ?? "Untitled";
 	if (size === null) return NextResponse.json({ error: "Invalid file size" }, { status: 400 });
-	const newPartBytes = isVercelRuntime(env) ? DRIVE_VERCEL_PART_BYTES : DRIVE_PART_BYTES;
+	const newPartBytes = selectDrivePartBytes(size, isVercelRuntime(env));
 	if (size > DRIVE_MAX_FILE_BYTES || Math.ceil(size / newPartBytes) > DRIVE_MAX_PARTS) return NextResponse.json({ error: "File is too large" }, { status: 413 });
 
 	let ownerId = user.id;
@@ -88,7 +89,7 @@ export async function POST(request: Request) {
 		return NextResponse.json({ item, complete: true });
 	}
 
-	const upload = await env.BUCKET.createMultipartUpload(key, { httpMetadata: { contentType } });
+	const upload = await env.BUCKET.createMultipartUpload(key, { httpMetadata: { contentType }, customMetadata: { partSize: String(newPartBytes), totalSize: String(size) } });
 	row.uploadId = upload.uploadId;
 	row.uploadPartSize = newPartBytes;
 	row.uploadFingerprint = fingerprint || null;

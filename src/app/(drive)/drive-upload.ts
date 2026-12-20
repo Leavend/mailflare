@@ -1,10 +1,14 @@
 import { authFetch, getAuthHeaders } from "@/lib/auth/client";
+import { selectUploadConcurrency } from "@/lib/drive/upload-tuning";
 import { parseRetryAfter, sleepFor } from "@/lib/import/takeout-calendar-utils";
 import { needsDirectUpload, prepareUpload } from "@/lib/uploads/client";
+import { createUploadMetricsTracker } from "./drive-upload-metrics";
+import type { DriveUploadProgress } from "./drive-upload-types";
 
 /** Tries for one request (starting, one part, completing). */
 const TRIES = 5;
 const BACKOFF_MS = 1000;
+const PROGRESS_THROTTLE_MS = 120;
 
 /** A refused upload; `status` lets callers tell "storage is full" (413) from other failures. */
 export class DriveUploadError extends Error {
@@ -25,10 +29,18 @@ async function readError(response: Response): Promise<Error> {
 
 /** An answer worth asking again for: the server is busy or failing. Anything else (a 4xx) would come back the same. */
 const transient = (status: number) => status >= 500 || status === 429;
+const cancelledError = () => new Error("Upload cancelled");
 
-export type DriveUploadOptions = { sleep?: (ms: number, signal?: AbortSignal) => Promise<void> };
+export type DriveUploadOptions = {
+	sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
+	concurrency?: number;
+	now?: () => number;
+};
 
-/** Sends a request again after a 5xx, a 429 or a network error, up to 5 tries: after the server's Retry-After, else 1, 2, 4 and 8 seconds. */
+type UploadProgressFn = (percent: number, resumed: boolean, detail?: DriveUploadProgress) => void;
+type UploadSession = { id: string; partSize: number; parts: number; uploaded?: number[]; resumed?: boolean; complete?: boolean };
+
+/** Sends a request again after a 5xx, a 429 or a network error, up to 5 tries. */
 async function sendWithRetry(send: () => Promise<Response>, sleep: NonNullable<DriveUploadOptions["sleep"]>, signal?: AbortSignal): Promise<Response> {
 	for (let attempt = 1; ; attempt += 1) {
 		let wait = BACKOFF_MS * 2 ** (attempt - 1);
@@ -40,104 +52,183 @@ async function sendWithRetry(send: () => Promise<Response>, sleep: NonNullable<D
 			if (attempt >= TRIES || signal?.aborted) throw error;
 		}
 		await sleep(wait, signal);
-		if (signal?.aborted) throw new Error("Upload cancelled");
+		if (signal?.aborted) throw cancelledError();
 	}
 }
 
-// XMLHttpRequest rather than fetch, because only it reports upload progress. Browsers that do not
-// compute the length still finish the part; progress then moves once per part.
 async function putPart(url: string, chunk: Blob, onBytes: (loaded: number) => void, signal?: AbortSignal): Promise<void> {
 	if (!needsDirectUpload(chunk)) return sendPart(url, chunk, {}, onBytes, signal);
 	const upload = await prepareUpload(chunk, { onProgress: onBytes, signal });
 	return sendPart(url, upload.body, upload.headers, () => {}, signal);
 }
 
+function parseXhrError(request: XMLHttpRequest): DriveUploadError {
+	let msg: string | undefined;
+	try { msg = (JSON.parse(request.responseText) as { error?: string }).error; } catch { /* not JSON */ }
+	return new DriveUploadError(msg ?? `Upload failed (${request.status})`, request.status, parseRetryAfter(request.getResponseHeader("Retry-After")));
+}
+
 function sendPart(url: string, chunk: Blob | undefined, extraHeaders: Record<string, string>, onBytes: (loaded: number) => void, signal?: AbortSignal): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const request = new XMLHttpRequest();
 		const abort = () => request.abort();
+		const cleanup = () => signal?.removeEventListener("abort", abort);
 		signal?.addEventListener("abort", abort, { once: true });
 		request.open("PUT", url);
-		getAuthHeaders(chunk ? { "Content-Type": "application/octet-stream" } : extraHeaders).forEach((value, name) => request.setRequestHeader(name, value));
+		getAuthHeaders(chunk ? { "Content-Type": "application/octet-stream" } : extraHeaders).forEach((v, k) => request.setRequestHeader(k, v));
 		request.upload.onprogress = (event) => { if (event.lengthComputable) onBytes(event.loaded); };
-		request.onload = () => {
-			signal?.removeEventListener("abort", abort);
-			if (request.status >= 200 && request.status < 300) { resolve(); return; }
-			let message: string | undefined;
-			try { message = (JSON.parse(request.responseText) as { error?: string }).error; } catch { /* not JSON */ }
-			reject(new DriveUploadError(message ?? `Upload failed (${request.status})`, request.status, parseRetryAfter(request.getResponseHeader("Retry-After"))));
-		};
-		request.onerror = () => { signal?.removeEventListener("abort", abort); reject(new Error("Upload failed: network error")); };
-		request.onabort = () => { signal?.removeEventListener("abort", abort); reject(new Error("Upload cancelled")); };
+		request.onload = () => { cleanup(); if (request.status >= 200 && request.status < 300) resolve(); else reject(parseXhrError(request)); };
+		request.onerror = () => { cleanup(); reject(new Error("Upload failed: network error")); };
+		request.onabort = () => { cleanup(); reject(cancelledError()); };
 		request.send(chunk ?? null);
 	});
 }
 
-/** Where an upload's bytes come from: a picked File, or an entry read out of a zip. Parts are asked for in increasing order. */
-export type DriveUploadSource = {
-	name: string;
-	size: number;
-	type: string;
-	/** Same name, size and fingerprint in the same folder continues an interrupted upload. */
-	fingerprint: string;
-	readPart(index: number, partSize: number): Promise<Blob>;
-	/** Called after the last part and before the upload is completed; a throw discards the upload on the server. */
-	verify?(): Promise<void>;
-};
+function readNetworkType(): string | undefined {
+	const nav = typeof navigator !== "undefined" ? (navigator as unknown as { connection?: { effectiveType?: string } }) : undefined;
+	return nav?.connection?.effectiveType;
+}
 
-/**
- * Uploads a source in parts, each sent as a raw request body. Not multipart/form-data: the runtime treats every
- * multipart POST as a server action and rejects anything over 1 MB.
- *
- * The server remembers which parts arrived. Interrupted uploads (lost connection, closed tab) are not discarded:
- * picking the same file again, same name, size and fingerprint, into the same folder continues after the last stored part.
- */
-export async function uploadDriveSource(source: DriveUploadSource, parentId: string | null, onProgress: (percent: number, resumed: boolean) => void, signal?: AbortSignal, options: DriveUploadOptions = {}): Promise<void> {
+function linkAbortController(parent?: AbortSignal): { controller: AbortController; detach: () => void } {
+	const controller = new AbortController();
+	const onAbort = () => controller.abort();
+	if (parent?.aborted) controller.abort();
+	else parent?.addEventListener("abort", onAbort, { once: true });
+	return { controller, detach: () => parent?.removeEventListener("abort", onAbort) };
+}
+
+async function uploadOnePartWithRetry(
+	url: string,
+	chunk: Blob,
+	sleep: NonNullable<DriveUploadOptions["sleep"]>,
+	onBytes: (loaded: number) => void,
+	onReset: () => void,
+	signal: AbortSignal,
+): Promise<void> {
+	for (let attempt = 1; ; attempt += 1) {
+		try {
+			await putPart(url, chunk, onBytes, signal);
+			return;
+		} catch (error) {
+			const status = (error as Partial<DriveUploadError>).status;
+			if (attempt >= TRIES || signal.aborted || (status !== undefined && !transient(status))) throw error;
+			onReset();
+			await sleep((error as Partial<DriveUploadError>).retryAfterMs ?? BACKOFF_MS * 2 ** (attempt - 1), signal);
+		}
+	}
+}
+
+type Tracker = ReturnType<typeof createUploadMetricsTracker>;
+type EmitFn = (phase: "uploading" | "finalizing", force?: boolean) => void;
+type PoolCtx = { source: DriveUploadSource; session: UploadSession; sleep: NonNullable<DriveUploadOptions["sleep"]>; tracker: Tracker; emit: EmitFn; signal: AbortSignal };
+
+function createThrottledEmitter(tracker: Tracker, resumed: boolean, streams: number, partSize: number, now: () => number, onProgress: UploadProgressFn): EmitFn {
+	let lastEmit = 0;
+	return (phase, force = false) => {
+		const ts = now();
+		if (!force && ts - lastEmit < PROGRESS_THROTTLE_MS) return;
+		lastEmit = ts;
+		const snap = tracker.snapshot(phase, resumed, streams, partSize);
+		onProgress(snap.percent, resumed, snap);
+	};
+}
+
+function sumStoredBytes(stored: Set<number>, partSize: number, totalSize: number): number {
+	return [...stored].reduce((sum, part) => sum + Math.max(0, Math.min(partSize, totalSize - (part - 1) * partSize)), 0);
+}
+
+async function runPartPool(source: DriveUploadSource, session: UploadSession, stored: Set<number>, onProgress: UploadProgressFn, signal: AbortSignal | undefined, options: DriveUploadOptions) {
 	const sleep = options.sleep ?? sleepFor;
-	const cancelled = () => new Error("Upload cancelled");
-	if (signal?.aborted) throw cancelled();
-	const startBody = JSON.stringify({ name: source.name, size: source.size, contentType: source.type || "application/octet-stream", parentId, fingerprint: source.fingerprint });
-	const start = await sendWithRetry(() => authFetch("/api/drive/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: startBody, signal }), sleep, signal);
+	const now = options.now ?? (() => Date.now());
+	const tracker = createUploadMetricsTracker(source.size, sumStoredBytes(stored, session.partSize, source.size), now);
+	const pending = Array.from({ length: session.parts }, (_, i) => i).filter((i) => !stored.has(i + 1));
+	const streams = options.concurrency ?? selectUploadConcurrency(source.size, pending.length, !!source.parallel, readNetworkType());
+	const emit = createThrottledEmitter(tracker, !!session.resumed, streams, session.partSize, now, onProgress);
+	emit("uploading", true);
+	await executeWorkers(pending, streams, { source, session, sleep, tracker, emit }, signal);
+	emit("finalizing", true);
+}
+
+async function runWorkerStep(index: number, ctx: PoolCtx): Promise<void> {
+	const partNo = index + 1;
+	const chunk = await ctx.source.readPart(index, ctx.session.partSize);
+	await uploadOnePartWithRetry(
+		`/api/drive/upload/${ctx.session.id}?part=${partNo}`,
+		chunk,
+		ctx.sleep,
+		(loaded) => { ctx.tracker.setPartLoaded(partNo, loaded); ctx.emit("uploading"); },
+		() => ctx.tracker.resetPart(partNo),
+		ctx.signal,
+	);
+	ctx.tracker.completePart(partNo, chunk.size);
+	ctx.emit("uploading", true);
+}
+
+async function executeWorkers(pending: number[], streams: number, base: Omit<PoolCtx, "signal">, parentSignal: AbortSignal | undefined): Promise<void> {
+	const { controller, detach } = linkAbortController(parentSignal);
+	const ctx: PoolCtx = { ...base, signal: controller.signal };
+	let cursor = 0;
+	const worker = async () => {
+		while (cursor < pending.length) {
+			if (controller.signal.aborted) throw cancelledError();
+			await runWorkerStep(pending[cursor++], ctx);
+		}
+	};
+	try {
+		await Promise.all(Array.from({ length: Math.max(1, streams) }, worker));
+	} catch (error) {
+		controller.abort();
+		throw error;
+	} finally {
+		detach();
+	}
+}
+
+async function startUploadSession(source: DriveUploadSource, parentId: string | null, sleep: NonNullable<DriveUploadOptions["sleep"]>, signal?: AbortSignal): Promise<UploadSession> {
+	const body = JSON.stringify({ name: source.name, size: source.size, contentType: source.type || "application/octet-stream", parentId, fingerprint: source.fingerprint });
+	const start = await sendWithRetry(() => authFetch("/api/drive/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal }), sleep, signal);
 	if (!start.ok) throw await readError(start);
-	const session = await start.json() as { id?: string; partSize?: number; parts?: number; uploaded?: number[]; resumed?: boolean; complete?: boolean };
-	if (session.complete) return;
-	const { id, partSize, parts } = session as { id: string; partSize: number; parts: number };
-	const stored = new Set(session.uploaded ?? []);
-	const resumed = !!session.resumed;
-	const partBytes = (index: number) => Math.max(0, Math.min(partSize, source.size - index * partSize));
-	let sent = [...stored].reduce((total, part) => total + partBytes(part - 1), 0);
-	// Held at 99% until the server has assembled the parts.
-	const report = (bytes: number) => onProgress(source.size ? Math.min(99, Math.floor((bytes / source.size) * 100)) : 99, resumed);
-	report(sent);
-	for (let index = 0; index < parts; index += 1) {
-		if (stored.has(index + 1)) continue;
-		if (signal?.aborted) throw cancelled();
-		const chunk = await source.readPart(index, partSize);
-		for (let attempt = 1; ; attempt += 1) {
-			try {
-				await putPart(`/api/drive/upload/${id}?part=${index + 1}`, chunk, (loaded) => report(sent + loaded), signal);
-				break;
-			} catch (error) {
-				const status = (error as Partial<DriveUploadError>).status;
-				if (attempt >= TRIES || signal?.aborted || (status !== undefined && !transient(status))) throw error;
-				await sleep((error as Partial<DriveUploadError>).retryAfterMs ?? BACKOFF_MS * 2 ** (attempt - 1), signal);
-			}
-		}
-		sent += chunk.size;
-		report(sent);
-	}
-	if (source.verify) {
-		try { await source.verify(); }
-		catch (error) {
-			await authFetch(`/api/drive/upload/${id}`, { method: "DELETE" }).catch(() => undefined);
-			throw error;
-		}
-	}
+	return (await start.json()) as UploadSession;
+}
+
+async function finishUploadSession(id: string, sleep: NonNullable<DriveUploadOptions["sleep"]>, signal?: AbortSignal): Promise<void> {
 	const finish = await sendWithRetry(() => authFetch(`/api/drive/upload/${id}`, { method: "POST", signal }), sleep, signal);
 	if (!finish.ok) throw await readError(finish);
 }
 
-/** Uploads a picked file; its modified time identifies it when the upload has to be resumed. */
-export function uploadDriveFile(file: File, parentId: string | null, onProgress: (percent: number, resumed: boolean) => void): Promise<void> {
-	return uploadDriveSource({ name: file.name, size: file.size, type: file.type, fingerprint: String(file.lastModified), readPart: async (index, partSize) => file.slice(index * partSize, (index + 1) * partSize) }, parentId, onProgress);
+/** Where an upload's bytes come from: a picked File, or an entry read out of a zip. */
+export type DriveUploadSource = {
+	name: string;
+	size: number;
+	type: string;
+	fingerprint: string;
+	/** True when readPart supports concurrent out-of-order slicing (File). Sequential streams leave it false. */
+	parallel?: boolean;
+	readPart(index: number, partSize: number): Promise<Blob>;
+	verify?(): Promise<void>;
+};
+
+export async function uploadDriveSource(source: DriveUploadSource, parentId: string | null, onProgress: UploadProgressFn, signal?: AbortSignal, options: DriveUploadOptions = {}): Promise<void> {
+	const sleep = options.sleep ?? sleepFor;
+	if (signal?.aborted) throw cancelledError();
+	const session = await startUploadSession(source, parentId, sleep, signal);
+	if (session.complete) return;
+	await runPartPool(source, session, new Set(session.uploaded ?? []), onProgress, signal, options);
+	if (source.verify) {
+		try { await source.verify(); }
+		catch (error) {
+			await authFetch(`/api/drive/upload/${session.id}`, { method: "DELETE" }).catch(() => undefined);
+			throw error;
+		}
+	}
+	await finishUploadSession(session.id, sleep, signal);
+}
+
+/** Uploads a picked file with parallel chunk slicing; its modified time identifies it on resume. */
+export function uploadDriveFile(file: File, parentId: string | null, onProgress: UploadProgressFn, signal?: AbortSignal, options?: DriveUploadOptions): Promise<void> {
+	const source: DriveUploadSource = {
+		name: file.name, size: file.size, type: file.type, fingerprint: String(file.lastModified), parallel: true,
+		readPart: async (index, partSize) => file.slice(index * partSize, (index + 1) * partSize),
+	};
+	return uploadDriveSource(source, parentId, onProgress, signal, options);
 }

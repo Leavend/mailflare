@@ -124,6 +124,10 @@ async function main() {
 		void handle(request, response, parsedUrl);
 	});
 
+	server.keepAliveTimeout = 65_000;
+	server.headersTimeout = 66_000;
+	server.requestTimeout = 3_600_000;
+
 	const wss = new WebSocketServer({ noServer: true });
 	server.on("upgrade", (request, socket, head) => {
 		if (isMtaStsHost(hostnameOf(request.headers.host ?? ""))) {

@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { authFetch } from "@/lib/auth/client";
-import { canEditDrive, DRIVE_MAX_FILE_BYTES, formatDriveSize } from "@/lib/drive/utils";
+import { canEditDrive, formatDriveSize } from "@/lib/drive/utils";
 import type { DriveItemDto } from "@/lib/drive/types";
 import { DRIVE_FOLDERS_EVENT, DRIVE_NEW_FOLDER_EVENT, DRIVE_REFRESH_EVENT, DRIVE_STORAGE_EVENT, DRIVE_UPLOAD_EVENT } from "../drive-events";
 import { DrivePreviewBody } from "../drive-preview";
@@ -29,8 +29,7 @@ import { ColumnResizeHandle, useDriveColumns } from "../drive-columns";
 import { DriveTypeFilter } from "../drive-type-filter";
 import { isDriveCategory } from "@/lib/drive/category-names";
 import type { DriveCategory } from "@/lib/drive/category-names";
-import { uploadDriveFile } from "../drive-upload";
-import type { DriveUploadEntry } from "../drive-upload-types";
+import { useDriveUploads } from "../drive-upload-hook";
 import { DriveUploadPanel } from "../drive-upload-panel";
 import { DrivePendingUploads } from "../drive-pending-uploads";
 import { clearDriveListings, readDriveListing, saveDriveListing } from "../drive-cache";
@@ -56,8 +55,6 @@ export default function DrivePage() {
 	const types = useMemo(() => typesParam.split(",").filter((entry): entry is DriveCategory => isDriveCategory(entry)), [typesParam]);
 	const [listing, setListing] = useState<{ key: string; data: DriveListing } | null>(null);
 	const [failedKey, setFailedKey] = useState<string | null>(null);
-	const [uploads, setUploads] = useState<DriveUploadEntry[]>([]);
-	const uploadSeq = useRef(0);
 	const [sortKey, setSortKey] = useState<DriveSortKey>("name");
 	const columns = useDriveColumns();
 	const [ascending, setAscending] = useState(true);
@@ -128,30 +125,7 @@ export default function DrivePage() {
 		setSelectedIds((current) => { const present = new Set(items.map((item) => item.id)); const next = new Set([...current].filter((id) => present.has(id))); return next.size === current.size ? current : next; });
 	}
 
-	const patchUpload = useCallback((id: string, patch: Partial<DriveUploadEntry>) => setUploads((list) => list.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry))), []);
-
-	const upload = useCallback(async (files: File[]) => {
-		if (!canWrite || !files.length) return;
-		const accepted: { id: string; file: File }[] = [];
-		for (const file of files) {
-			if (file.size > DRIVE_MAX_FILE_BYTES) toast.error(t("drive.tooLarge", { name: file.name, size: formatDriveSize(DRIVE_MAX_FILE_BYTES) }));
-			else accepted.push({ id: `upload-${(uploadSeq.current += 1)}`, file });
-		}
-		if (!accepted.length) return;
-		setUploads((list) => [...list, ...accepted.map(({ id, file }) => ({ id, name: file.name, percent: 0, resumed: false, status: "queued" as const }))]);
-		let done = 0;
-		for (const { id, file } of accepted) {
-			patchUpload(id, { status: "uploading" });
-			try {
-				await uploadDriveFile(file, folder, (percent, resumed) => patchUpload(id, { percent, resumed }));
-				done += 1;
-				patchUpload(id, { status: "done", percent: 100 });
-			} catch (error) {
-				patchUpload(id, { status: "failed", error: error instanceof Error && error.message ? error.message : t("drive.uploadFailed", { name: file.name }) });
-			}
-		}
-		if (done) await refresh();
-	}, [canWrite, folder, refresh, patchUpload, t]);
+	const { uploads, upload, cancelUpload, retryUpload, closeUploads } = useDriveUploads({ canWrite, folder, refresh, t });
 
 	const canWriteRef = useRef(canWrite);
 	useEffect(() => { canWriteRef.current = canWrite; }, [canWrite]);
@@ -401,7 +375,7 @@ export default function DrivePage() {
 				</DialogContent>
 			</Dialog>
 
-			<DriveUploadPanel uploads={uploads} onClose={() => setUploads((list) => list.filter((entry) => entry.status === "queued" || entry.status === "uploading"))} />
+			<DriveUploadPanel uploads={uploads} onClose={closeUploads} onCancel={cancelUpload} onRetry={(id) => void retryUpload(id)} />
 
 			<DriveShareDialog item={sharing} onClose={() => setSharing(null)} onChanged={() => void refresh()} />
 		</div>

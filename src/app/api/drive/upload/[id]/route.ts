@@ -23,7 +23,7 @@ export async function PUT(request: Request, { params }: DriveItemParams) {
 	const ctx = await loadPending(request, params);
 	if (ctx.error) return ctx.error;
 	const partNumber = Number(new URL(request.url).searchParams.get("part"));
-	const body = await resolveUploadedRequest(ctx.env, request, ctx.user.id, DRIVE_PART_BYTES);
+	const body = await resolveUploadedRequest(ctx.env, request, ctx.user.id, ctx.item.uploadPartSize ?? DRIVE_PART_BYTES);
 	const length = Number(body.headers.get("content-length"));
 	const partSize = ctx.item.uploadPartSize ?? 0;
 	const total = partSize ? Math.ceil(ctx.item.size / partSize) : 0;
