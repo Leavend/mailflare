@@ -3161,5 +3161,18 @@
 	"drive.publicEmpty": "此文件夹为空",
 	"drive.publicCtaTitle": "试用 BTH Mail Drive",
 	"drive.publicCtaBody": "为 Bontang Techno Hub 团队提供安全电子邮件和云存储。",
-	"drive.publicCtaAction": "访问 Bontang Techno Hub"
+	"drive.publicCtaAction": "访问 Bontang Techno Hub",
+	"drive.viewDetails": "查看详情",
+	"drive.hideDetails": "隐藏详情",
+	"drive.details": "详情",
+	"drive.itemType": "类型",
+	"drive.folderType": "文件夹",
+	"drive.location": "位置",
+	"drive.access": "访问权限",
+	"drive.privateAccess": "仅自己",
+	"drive.sharedAccess": "已共享",
+	"drive.linkAccess": "知道链接的任何人",
+	"drive.selectToInspect": "选择文件或文件夹以查看详情",
+	"drive.itemsCount": "{count} 项",
+	"drive.totalSize": "总大小"
 }

@@ -3175,5 +3175,18 @@
 	"drive.publicEmpty": "Folder ini kosong",
 	"drive.publicCtaTitle": "Cuba BTH Mail Drive",
 	"drive.publicCtaBody": "E-mel dan storan awan selamat untuk pasukan anda di Bontang Techno Hub.",
-	"drive.publicCtaAction": "Lawati Bontang Techno Hub"
+	"drive.publicCtaAction": "Lawati Bontang Techno Hub",
+	"drive.viewDetails": "Lihat butiran",
+	"drive.hideDetails": "Sembunyikan butiran",
+	"drive.details": "Butiran",
+	"drive.itemType": "Jenis",
+	"drive.folderType": "Folder",
+	"drive.location": "Lokasi",
+	"drive.access": "Siapa ada akses",
+	"drive.privateAccess": "Hanya anda",
+	"drive.sharedAccess": "Dikongsi",
+	"drive.linkAccess": "Sesiapa yang mempunyai pautan",
+	"drive.selectToInspect": "Pilih fail atau folder untuk melihat butirannya",
+	"drive.itemsCount": "{count} item",
+	"drive.totalSize": "Jumlah saiz"
 }

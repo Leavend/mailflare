@@ -3194,5 +3194,18 @@
 	"drive.publicEmpty": "This folder is empty",
 	"drive.publicCtaTitle": "Try BTH Mail Drive",
 	"drive.publicCtaBody": "Secure email and cloud storage for your team at Bontang Techno Hub.",
-	"drive.publicCtaAction": "Visit Bontang Techno Hub"
+	"drive.publicCtaAction": "Visit Bontang Techno Hub",
+	"drive.viewDetails": "View details",
+	"drive.hideDetails": "Hide details",
+	"drive.details": "Details",
+	"drive.itemType": "Type",
+	"drive.folderType": "Folder",
+	"drive.location": "Location",
+	"drive.access": "Who has access",
+	"drive.privateAccess": "Only you",
+	"drive.sharedAccess": "Shared",
+	"drive.linkAccess": "Anyone with the link",
+	"drive.selectToInspect": "Select a file or folder to view its details",
+	"drive.itemsCount": "{count} items",
+	"drive.totalSize": "Total size"
 }

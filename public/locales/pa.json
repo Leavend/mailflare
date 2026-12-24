@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "ਇਹ ਫੋਲਡਰ ਖਾਲੀ ਹੈ",
 	"drive.publicCtaTitle": "BTH Mail Drive ਅਜ਼ਮਾਓ",
 	"drive.publicCtaBody": "Bontang Techno Hub ਵਿਖੇ ਤੁਹਾਡੀ ਟੀਮ ਲਈ ਸੁਰੱਖਿਅਤ ਈਮੇਲ ਅਤੇ ਕਲਾਊਡ ਸਟੋਰੇਜ।",
-	"drive.publicCtaAction": "Bontang Techno Hub ਵੇਖੋ"
+	"drive.publicCtaAction": "Bontang Techno Hub ਵੇਖੋ",
+	"drive.viewDetails": "ਵੇਰਵੇ ਵੇਖੋ",
+	"drive.hideDetails": "ਵੇਰਵੇ ਲੁਕਾਓ",
+	"drive.details": "ਵੇਰਵੇ",
+	"drive.itemType": "ਕਿਸਮ",
+	"drive.folderType": "ਫੋਲਡਰ",
+	"drive.location": "ਟਿਕਾਣਾ",
+	"drive.access": "ਕਿਸ ਕੋਲ ਪਹੁੰਚ ਹੈ",
+	"drive.privateAccess": "ਸਿਰਫ਼ ਤੁਸੀਂ",
+	"drive.sharedAccess": "ਸਾਂਝਾ ਕੀਤਾ",
+	"drive.linkAccess": "ਲਿੰਕ ਵਾਲਾ ਕੋਈ ਵੀ",
+	"drive.selectToInspect": "ਵੇਰਵੇ ਵੇਖਣ ਲਈ ਫਾਈਲ ਜਾਂ ਫੋਲਡਰ ਚੁਣੋ",
+	"drive.itemsCount": "{count} ਆਈਟਮਾਂ",
+	"drive.totalSize": "ਕੁੱਲ ਆਕਾਰ"
 }

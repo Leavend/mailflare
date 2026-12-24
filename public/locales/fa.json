@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "این پوشه خالی است",
 	"drive.publicCtaTitle": "امتحان BTH Mail Drive",
 	"drive.publicCtaBody": "ایمیل و فضای ابری امن برای تیم شما در Bontang Techno Hub.",
-	"drive.publicCtaAction": "بازدید از Bontang Techno Hub"
+	"drive.publicCtaAction": "بازدید از Bontang Techno Hub",
+	"drive.viewDetails": "مشاهده جزئیات",
+	"drive.hideDetails": "پنهان کردن جزئیات",
+	"drive.details": "جزئیات",
+	"drive.itemType": "نوع",
+	"drive.folderType": "پوشه",
+	"drive.location": "موقعیت",
+	"drive.access": "چه کسانی دسترسی دارند",
+	"drive.privateAccess": "فقط شما",
+	"drive.sharedAccess": "هم‌رسانی شده",
+	"drive.linkAccess": "هر کسی با این پیوند",
+	"drive.selectToInspect": "برای مشاهده جزئیات یک فایل یا پوشه انتخاب کنید",
+	"drive.itemsCount": "{count} مورد",
+	"drive.totalSize": "اندازه کل"
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_LOCALE, createTranslator, getDirection, loadMessages, resolveLocale, serializeLocaleCookie } from "@/lib/i18n/utils";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, createTranslator, getDirection, loadMessages, resolveLocale, serializeLocaleCookie } from "@/lib/i18n/utils";
+import { getClientSubdomainConfig } from "@/lib/subdomains";
 import type { Locale, Messages } from "@/lib/i18n/types";
 import type { LanguageState } from "./language-provider-types";
 
@@ -28,7 +29,10 @@ export function LanguageProvider({ initialLocale, initialMessages, children }: {
 			if (request !== latestRequest.current) return;
 			// Preference cookies can be disabled; the selection still works for this session.
 			try {
-				document.cookie = serializeLocaleCookie(nextLocale, window.location.protocol === "https:");
+				const secure = window.location.protocol === "https:";
+				const cookieDomain = getClientSubdomainConfig().cookieDomain;
+				if (cookieDomain) document.cookie = `${LOCALE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure ? "; Secure" : ""}`;
+				document.cookie = serializeLocaleCookie(nextLocale, secure, cookieDomain);
 			} catch {
 				// Keep the in-memory preference when cookie storage is unavailable.
 			}

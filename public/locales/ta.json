@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "இந்தக் கோப்புறை காலியாக உள்ளது",
 	"drive.publicCtaTitle": "BTH Mail Drive முயற்சிக்கவும்",
 	"drive.publicCtaBody": "Bontang Techno Hub இல் உங்கள் குழுவிற்கான பாதுகாப்பான மின்னஞ்சல் மற்றும் கிளவுட் சேமிப்பு.",
-	"drive.publicCtaAction": "Bontang Techno Hub செல்லவும்"
+	"drive.publicCtaAction": "Bontang Techno Hub செல்லவும்",
+	"drive.viewDetails": "விவரங்களைக் காண்க",
+	"drive.hideDetails": "விவரங்களை மறை",
+	"drive.details": "விவரங்கள்",
+	"drive.itemType": "வகை",
+	"drive.folderType": "கோப்புறை",
+	"drive.location": "இடம்",
+	"drive.access": "யாருக்கு அணுகல் உள்ளது",
+	"drive.privateAccess": "நீங்கள் மட்டும்",
+	"drive.sharedAccess": "பகிரப்பட்டது",
+	"drive.linkAccess": "இணைப்பு உள்ள எவரும்",
+	"drive.selectToInspect": "விவரங்களைக் காண கோப்பு அல்லது கோப்புறையைத் தேர்ந்தெடுக்கவும்",
+	"drive.itemsCount": "{count} உருப்படிகள்",
+	"drive.totalSize": "மொத்த அளவு"
 }

@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "ఈ ఫోల్డర్ ఖాళీగా ఉంది",
 	"drive.publicCtaTitle": "BTH Mail Drive ప్రయత్నించండి",
 	"drive.publicCtaBody": "Bontang Techno Hub లో మీ బృందం కోసం సురక్షిత ఇమెయిల్ మరియు క్లౌడ్ నిల్వ.",
-	"drive.publicCtaAction": "Bontang Techno Hub సందర్శించండి"
+	"drive.publicCtaAction": "Bontang Techno Hub సందర్శించండి",
+	"drive.viewDetails": "వివరాలు చూడండి",
+	"drive.hideDetails": "వివరాలు దాచండి",
+	"drive.details": "వివరాలు",
+	"drive.itemType": "రకం",
+	"drive.folderType": "ఫోల్డర్",
+	"drive.location": "స్థానం",
+	"drive.access": "ఎవరికి ప్రాప్యత ఉంది",
+	"drive.privateAccess": "మీరు మాత్రమే",
+	"drive.sharedAccess": "షేర్ చేయబడింది",
+	"drive.linkAccess": "లింక్ ఉన్న ఎవరైనా",
+	"drive.selectToInspect": "వివరాలు చూడటానికి ఫైల్ లేదా ఫోల్డర్ ఎంచుకోండి",
+	"drive.itemsCount": "{count} అంశాలు",
+	"drive.totalSize": "మొత్తం పరిమాణం"
 }

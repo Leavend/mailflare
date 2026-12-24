@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "Dieser Ordner ist leer",
 	"drive.publicCtaTitle": "BTH Mail Drive testen",
 	"drive.publicCtaBody": "Sichere E-Mail und Cloud-Speicher für Ihr Team bei Bontang Techno Hub.",
-	"drive.publicCtaAction": "Bontang Techno Hub besuchen"
+	"drive.publicCtaAction": "Bontang Techno Hub besuchen",
+	"drive.viewDetails": "Details anzeigen",
+	"drive.hideDetails": "Details ausblenden",
+	"drive.details": "Details",
+	"drive.itemType": "Typ",
+	"drive.folderType": "Ordner",
+	"drive.location": "Speicherort",
+	"drive.access": "Zugriff",
+	"drive.privateAccess": "Nur Sie",
+	"drive.sharedAccess": "Freigegeben",
+	"drive.linkAccess": "Jeder mit dem Link",
+	"drive.selectToInspect": "Datei oder Ordner auswählen, um Details anzuzeigen",
+	"drive.itemsCount": "{count} Elemente",
+	"drive.totalSize": "Gesamtgröße"
 }

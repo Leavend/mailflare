@@ -3172,5 +3172,18 @@
 	"drive.publicEmpty": "Folder ini kosong",
 	"drive.publicCtaTitle": "Coba BTH Mail Drive",
 	"drive.publicCtaBody": "Email dan penyimpanan cloud aman untuk tim Anda di Bontang Techno Hub.",
-	"drive.publicCtaAction": "Kunjungi Bontang Techno Hub"
+	"drive.publicCtaAction": "Kunjungi Bontang Techno Hub",
+	"drive.viewDetails": "Lihat detail",
+	"drive.hideDetails": "Sembunyikan detail",
+	"drive.details": "Detail",
+	"drive.itemType": "Jenis",
+	"drive.folderType": "Folder",
+	"drive.location": "Lokasi",
+	"drive.access": "Yang memiliki akses",
+	"drive.privateAccess": "Hanya Anda",
+	"drive.sharedAccess": "Dibagikan",
+	"drive.linkAccess": "Siapa saja yang memiliki tautan",
+	"drive.selectToInspect": "Pilih file atau folder untuk melihat detailnya",
+	"drive.itemsCount": "{count} item",
+	"drive.totalSize": "Ukuran total"
 }

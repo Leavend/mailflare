@@ -3175,5 +3175,18 @@
 	"drive.publicEmpty": "이 폴더는 비어 있습니다",
 	"drive.publicCtaTitle": "BTH Mail Drive 사용해보기",
 	"drive.publicCtaBody": "Bontang Techno Hub 팀을 위한 안전한 이메일과 클라우드 저장소.",
-	"drive.publicCtaAction": "Bontang Techno Hub 방문"
+	"drive.publicCtaAction": "Bontang Techno Hub 방문",
+	"drive.viewDetails": "세부정보 보기",
+	"drive.hideDetails": "세부정보 숨기기",
+	"drive.details": "세부정보",
+	"drive.itemType": "유형",
+	"drive.folderType": "폴더",
+	"drive.location": "위치",
+	"drive.access": "액세스 권한",
+	"drive.privateAccess": "나만",
+	"drive.sharedAccess": "공유됨",
+	"drive.linkAccess": "링크가 있는 모든 사용자",
+	"drive.selectToInspect": "세부정보를 보려면 파일 또는 폴더를 선택하세요",
+	"drive.itemsCount": "{count}개 항목",
+	"drive.totalSize": "총 크기"
 }

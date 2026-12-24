@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "මෙම ෆෝල්ඩරය හිස්ය",
 	"drive.publicCtaTitle": "BTH Mail Drive අත්හදා බලන්න",
 	"drive.publicCtaBody": "Bontang Techno Hub හි ඔබේ කණ්ඩායම සඳහා ආරක්ෂිත විද්‍යුත් තැපෑල සහ වලාකුළු ගබඩාව.",
-	"drive.publicCtaAction": "Bontang Techno Hub වෙත යන්න"
+	"drive.publicCtaAction": "Bontang Techno Hub වෙත යන්න",
+	"drive.viewDetails": "විස්තර බලන්න",
+	"drive.hideDetails": "විස්තර සඟවන්න",
+	"drive.details": "විස්තර",
+	"drive.itemType": "වර්ගය",
+	"drive.folderType": "ෆෝල්ඩරය",
+	"drive.location": "ස්ථානය",
+	"drive.access": "ප්‍රවේශය ඇති අය",
+	"drive.privateAccess": "ඔබ පමණි",
+	"drive.sharedAccess": "බෙදාගත්",
+	"drive.linkAccess": "සබැඳිය ඇති ඕනෑම අයෙකු",
+	"drive.selectToInspect": "විස්තර බැලීමට ගොනුවක් හෝ ෆෝල්ඩරයක් තෝරන්න",
+	"drive.itemsCount": "අයිතම {count}",
+	"drive.totalSize": "මුළු ප්‍රමාණය"
 }

@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "ಈ ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ",
 	"drive.publicCtaTitle": "BTH Mail Drive ಪ್ರಯತ್ನಿಸಿ",
 	"drive.publicCtaBody": "Bontang Techno Hub ನಲ್ಲಿ ನಿಮ್ಮ ತಂಡಕ್ಕಾಗಿ ಸುರಕ್ಷಿತ ಇಮೇಲ್ ಮತ್ತು ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ.",
-	"drive.publicCtaAction": "Bontang Techno Hub ಭೇಟಿ ನೀಡಿ"
+	"drive.publicCtaAction": "Bontang Techno Hub ಭೇಟಿ ನೀಡಿ",
+	"drive.viewDetails": "ವಿವರಗಳನ್ನು ನೋಡಿ",
+	"drive.hideDetails": "ವಿವರಗಳನ್ನು ಮರೆಮಾಡಿ",
+	"drive.details": "ವಿವರಗಳು",
+	"drive.itemType": "ಪ್ರಕಾರ",
+	"drive.folderType": "ಫೋಲ್ಡರ್",
+	"drive.location": "ಸ್ಥಳ",
+	"drive.access": "ಯಾರಿಗೆ ಪ್ರವೇಶವಿದೆ",
+	"drive.privateAccess": "ನೀವು ಮಾತ್ರ",
+	"drive.sharedAccess": "ಹಂಚಲಾಗಿದೆ",
+	"drive.linkAccess": "ಲಿಂಕ್ ಹೊಂದಿರುವ ಯಾರಾದರೂ",
+	"drive.selectToInspect": "ವಿವರಗಳನ್ನು ನೋಡಲು ಫೈಲ್ ಅಥವಾ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ",
+	"drive.itemsCount": "{count} ಐಟಂಗಳು",
+	"drive.totalSize": "ಒಟ್ಟು ಗಾತ್ರ"
 }

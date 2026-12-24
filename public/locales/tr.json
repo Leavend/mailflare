@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "Bu klasör boş",
 	"drive.publicCtaTitle": "BTH Mail Drive'ı deneyin",
 	"drive.publicCtaBody": "Bontang Techno Hub ekibiniz için güvenli e-posta ve bulut depolama.",
-	"drive.publicCtaAction": "Bontang Techno Hub'ı ziyaret et"
+	"drive.publicCtaAction": "Bontang Techno Hub'ı ziyaret et",
+	"drive.viewDetails": "Ayrıntıları görüntüle",
+	"drive.hideDetails": "Ayrıntıları gizle",
+	"drive.details": "Ayrıntılar",
+	"drive.itemType": "Tür",
+	"drive.folderType": "Klasör",
+	"drive.location": "Konum",
+	"drive.access": "Kimin erişimi var",
+	"drive.privateAccess": "Yalnızca siz",
+	"drive.sharedAccess": "Paylaşıldı",
+	"drive.linkAccess": "Bağlantıya sahip herkes",
+	"drive.selectToInspect": "Ayrıntıları görmek için bir dosya veya klasör seçin",
+	"drive.itemsCount": "{count} öğe",
+	"drive.totalSize": "Toplam boyut"
 }

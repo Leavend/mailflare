@@ -3205,5 +3205,18 @@
 	"drive.publicEmpty": "Esta carpeta está vacía",
 	"drive.publicCtaTitle": "Prueba BTH Mail Drive",
 	"drive.publicCtaBody": "Correo y almacenamiento en la nube seguros para tu equipo en Bontang Techno Hub.",
-	"drive.publicCtaAction": "Visitar Bontang Techno Hub"
+	"drive.publicCtaAction": "Visitar Bontang Techno Hub",
+	"drive.viewDetails": "Ver detalles",
+	"drive.hideDetails": "Ocultar detalles",
+	"drive.details": "Detalles",
+	"drive.itemType": "Tipo",
+	"drive.folderType": "Carpeta",
+	"drive.location": "Ubicación",
+	"drive.access": "Quién tiene acceso",
+	"drive.privateAccess": "Solo tú",
+	"drive.sharedAccess": "Compartido",
+	"drive.linkAccess": "Cualquiera con el enlace",
+	"drive.selectToInspect": "Selecciona un archivo o carpeta para ver sus detalles",
+	"drive.itemsCount": "{count} elementos",
+	"drive.totalSize": "Tamaño total"
 }

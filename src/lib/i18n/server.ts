@@ -1,11 +1,17 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getEnv } from "@/lib/cloudflare";
-import { LOCALE_COOKIE, createTranslator, loadMessages, resolveLocale } from "./utils";
+import { LOCALE_COOKIE, createTranslator, isSupportedLocale, loadMessages, resolveLocaleFromAcceptLanguage } from "./utils";
 import type { Locale, Messages } from "./types";
 
-/** The locale chosen in the preference cookie, for server code that must render in it. */
-export async function getRequestLocale() {
-	return resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+/** The user's saved locale cookie, or automatic detection from Accept-Language (OS/browser language). */
+export async function getRequestLocale(): Promise<Locale> {
+	const cookieValue = (await cookies()).get(LOCALE_COOKIE)?.value;
+	if (isSupportedLocale(cookieValue)) return cookieValue;
+	try {
+		return resolveLocaleFromAcceptLanguage((await headers()).get("accept-language"));
+	} catch {
+		return resolveLocaleFromAcceptLanguage(null);
+	}
 }
 
 /** Server-side catalog load through the static assets binding; English when the catalog cannot be read. */

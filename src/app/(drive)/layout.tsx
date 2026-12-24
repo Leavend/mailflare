@@ -15,8 +15,10 @@ import { SidebarProvider, useSidebar } from "@/components/sidebar-state";
 import { ShortcutsProvider } from "@/components/shortcuts";
 import { DriveNav } from "./drive-nav";
 import { RouteTitle } from "@/components/route-title";
+import { useLanguage } from "@/components/language-provider";
 
 function DriveFrame({ children }: { children: React.ReactNode }) {
+	const { t } = useLanguage();
 	const { mobile, toggle } = useSidebar();
 	// Same grid and sidebar width as the dashboard, so the menu and the search line up and resizing carries over.
 	return (
@@ -24,7 +26,7 @@ function DriveFrame({ children }: { children: React.ReactNode }) {
 			<SkipToContent />
 			<SidebarAside>
 				<div className="flex h-full min-h-0 flex-col">
-					<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/inbox" /></div>
+					<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/drive" label={t("drive.title")} /></div>
 					<Suspense fallback={null}><DriveNav onNavigate={mobile ? toggle : undefined} /></Suspense>
 				</div>
 				<SidebarResizeBoundary />

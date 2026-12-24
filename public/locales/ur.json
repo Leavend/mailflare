@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "یہ فولڈر خالی ہے",
 	"drive.publicCtaTitle": "BTH Mail Drive آزمائیں",
 	"drive.publicCtaBody": "Bontang Techno Hub پر آپ کی ٹیم کے لیے محفوظ ای میل اور کلاؤڈ اسٹوریج۔",
-	"drive.publicCtaAction": "Bontang Techno Hub دیکھیں"
+	"drive.publicCtaAction": "Bontang Techno Hub دیکھیں",
+	"drive.viewDetails": "تفصیلات دیکھیں",
+	"drive.hideDetails": "تفصیلات چھپائیں",
+	"drive.details": "تفصیلات",
+	"drive.itemType": "قسم",
+	"drive.folderType": "فولڈر",
+	"drive.location": "مقام",
+	"drive.access": "رسائی کس کے پاس ہے",
+	"drive.privateAccess": "صرف آپ",
+	"drive.sharedAccess": "مشترکہ",
+	"drive.linkAccess": "لنک رکھنے والا کوئی بھی",
+	"drive.selectToInspect": "تفصیلات دیکھنے کے لیے فائل یا فولڈر منتخب کریں",
+	"drive.itemsCount": "{count} آئٹمز",
+	"drive.totalSize": "کل سائز"
 }

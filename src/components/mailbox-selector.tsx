@@ -8,6 +8,7 @@ import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRoun
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
+import { AccountLanguageRow } from "@/components/account-language-row";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
@@ -485,6 +486,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 					</div>
 
 					<div className="mt-2 overflow-hidden rounded-[22px] bg-white">
+						<AccountLanguageRow />
 						{user?.role === "admin" && (
 							<AppLink
 								href="/admin"

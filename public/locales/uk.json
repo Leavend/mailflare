@@ -3226,5 +3226,18 @@
 	"drive.publicEmpty": "Ця папка порожня",
 	"drive.publicCtaTitle": "Спробуйте BTH Mail Drive",
 	"drive.publicCtaBody": "Захищена пошта та хмарне сховище для вашої команди в Bontang Techno Hub.",
-	"drive.publicCtaAction": "Відвідати Bontang Techno Hub"
+	"drive.publicCtaAction": "Відвідати Bontang Techno Hub",
+	"drive.viewDetails": "Показати деталі",
+	"drive.hideDetails": "Сховати деталі",
+	"drive.details": "Деталі",
+	"drive.itemType": "Тип",
+	"drive.folderType": "Папка",
+	"drive.location": "Розташування",
+	"drive.access": "Доступ",
+	"drive.privateAccess": "Тільки ви",
+	"drive.sharedAccess": "Спільний доступ",
+	"drive.linkAccess": "Усі, хто має посилання",
+	"drive.selectToInspect": "Виберіть файл або папку для перегляду деталей",
+	"drive.itemsCount": "{count} ел.",
+	"drive.totalSize": "Загальний розмір"
 }

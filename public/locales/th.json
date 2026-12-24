@@ -3175,5 +3175,18 @@
 	"drive.publicEmpty": "โฟลเดอร์นี้ว่างเปล่า",
 	"drive.publicCtaTitle": "ลองใช้ BTH Mail Drive",
 	"drive.publicCtaBody": "อีเมลและพื้นที่จัดเก็บบนคลาวด์ที่ปลอดภัยสำหรับทีมของคุณที่ Bontang Techno Hub",
-	"drive.publicCtaAction": "ไปที่ Bontang Techno Hub"
+	"drive.publicCtaAction": "ไปที่ Bontang Techno Hub",
+	"drive.viewDetails": "ดูรายละเอียด",
+	"drive.hideDetails": "ซ่อนรายละเอียด",
+	"drive.details": "รายละเอียด",
+	"drive.itemType": "ประเภท",
+	"drive.folderType": "โฟลเดอร์",
+	"drive.location": "ตำแหน่ง",
+	"drive.access": "ผู้ที่มีสิทธิ์เข้าถึง",
+	"drive.privateAccess": "เฉพาะคุณ",
+	"drive.sharedAccess": "แชร์แล้ว",
+	"drive.linkAccess": "ทุกคนที่มีลิงก์",
+	"drive.selectToInspect": "เลือกไฟล์หรือโฟลเดอร์เพื่อดูรายละเอียด",
+	"drive.itemsCount": "{count} รายการ",
+	"drive.totalSize": "ขนาดรวม"
 }

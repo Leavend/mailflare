@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "हा फोल्डर रिकामा आहे",
 	"drive.publicCtaTitle": "BTH Mail Drive वापरून पहा",
 	"drive.publicCtaBody": "Bontang Techno Hub मधील तुमच्या टीमसाठी सुरक्षित ईमेल आणि क्लाउड स्टोरेज.",
-	"drive.publicCtaAction": "Bontang Techno Hub ला भेट द्या"
+	"drive.publicCtaAction": "Bontang Techno Hub ला भेट द्या",
+	"drive.viewDetails": "तपशील पहा",
+	"drive.hideDetails": "तपशील लपवा",
+	"drive.details": "तपशील",
+	"drive.itemType": "प्रकार",
+	"drive.folderType": "फोल्डर",
+	"drive.location": "स्थान",
+	"drive.access": "कोणाला प्रवेश आहे",
+	"drive.privateAccess": "फक्त तुम्ही",
+	"drive.sharedAccess": "सामायिक केलेले",
+	"drive.linkAccess": "लिंक असलेले कोणीही",
+	"drive.selectToInspect": "तपशील पाहण्यासाठी फाइल किंवा फोल्डर निवडा",
+	"drive.itemsCount": "{count} आयटम",
+	"drive.totalSize": "एकूण आकार"
 }

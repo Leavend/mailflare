@@ -3226,5 +3226,18 @@
 	"drive.publicEmpty": "Эта папка пуста",
 	"drive.publicCtaTitle": "Попробуйте BTH Mail Drive",
 	"drive.publicCtaBody": "Защищённая почта и облачное хранилище для вашей команды в Bontang Techno Hub.",
-	"drive.publicCtaAction": "Перейти в Bontang Techno Hub"
+	"drive.publicCtaAction": "Перейти в Bontang Techno Hub",
+	"drive.viewDetails": "Показать сведения",
+	"drive.hideDetails": "Скрыть сведения",
+	"drive.details": "Сведения",
+	"drive.itemType": "Тип",
+	"drive.folderType": "Папка",
+	"drive.location": "Расположение",
+	"drive.access": "Доступ",
+	"drive.privateAccess": "Только вы",
+	"drive.sharedAccess": "Общий доступ",
+	"drive.linkAccess": "Все, у кого есть ссылка",
+	"drive.selectToInspect": "Выберите файл или папку для просмотра сведений",
+	"drive.itemsCount": "{count} эл.",
+	"drive.totalSize": "Общий размер"
 }

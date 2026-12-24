@@ -3268,5 +3268,18 @@
 	"drive.publicEmpty": "هذا المجلد فارغ",
 	"drive.publicCtaTitle": "جرّب BTH Mail Drive",
 	"drive.publicCtaBody": "بريد إلكتروني وتخزين سحابي آمن لفريقك في Bontang Techno Hub.",
-	"drive.publicCtaAction": "زيارة Bontang Techno Hub"
+	"drive.publicCtaAction": "زيارة Bontang Techno Hub",
+	"drive.viewDetails": "عرض التفاصيل",
+	"drive.hideDetails": "إخفاء التفاصيل",
+	"drive.details": "التفاصيل",
+	"drive.itemType": "النوع",
+	"drive.folderType": "مجلد",
+	"drive.location": "الموقع",
+	"drive.access": "من لديه صلاحية الوصول",
+	"drive.privateAccess": "أنت فقط",
+	"drive.sharedAccess": "مشارك",
+	"drive.linkAccess": "أي شخص لديه الرابط",
+	"drive.selectToInspect": "حدد ملفاً أو مجلداً لعرض تفاصيله",
+	"drive.itemsCount": "{count} عناصر",
+	"drive.totalSize": "الحجم الإجمالي"
 }

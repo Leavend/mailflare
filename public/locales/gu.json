@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "આ ફોલ્ડર ખાલી છે",
 	"drive.publicCtaTitle": "BTH Mail Drive અજમાવો",
 	"drive.publicCtaBody": "Bontang Techno Hub ખાતે તમારી ટીમ માટે સુરક્ષિત ઇમેઇલ અને ક્લાઉડ સ્ટોરેજ.",
-	"drive.publicCtaAction": "Bontang Techno Hub ની મુલાકાત લો"
+	"drive.publicCtaAction": "Bontang Techno Hub ની મુલાકાત લો",
+	"drive.viewDetails": "વિગતો જુઓ",
+	"drive.hideDetails": "વિગતો છુપાવો",
+	"drive.details": "વિગતો",
+	"drive.itemType": "પ્રકાર",
+	"drive.folderType": "ફોલ્ડર",
+	"drive.location": "સ્થાન",
+	"drive.access": "કોની પાસે ઍક્સેસ છે",
+	"drive.privateAccess": "ફક્ત તમે",
+	"drive.sharedAccess": "શેર કરેલ",
+	"drive.linkAccess": "લિંક ધરાવનાર કોઈપણ",
+	"drive.selectToInspect": "વિગતો જોવા માટે ફાઇલ અથવા ફોલ્ડર પસંદ કરો",
+	"drive.itemsCount": "{count} આઇટમ",
+	"drive.totalSize": "કુલ કદ"
 }

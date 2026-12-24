@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "Folda hii ni tupu",
 	"drive.publicCtaTitle": "Jaribu BTH Mail Drive",
 	"drive.publicCtaBody": "Barua pepe na hifadhi ya wingu salama kwa timu yako katika Bontang Techno Hub.",
-	"drive.publicCtaAction": "Tembelea Bontang Techno Hub"
+	"drive.publicCtaAction": "Tembelea Bontang Techno Hub",
+	"drive.viewDetails": "Angalia maelezo",
+	"drive.hideDetails": "Ficha maelezo",
+	"drive.details": "Maelezo",
+	"drive.itemType": "Aina",
+	"drive.folderType": "Folda",
+	"drive.location": "Mahali",
+	"drive.access": "Nani ana ufikiaji",
+	"drive.privateAccess": "Wewe tu",
+	"drive.sharedAccess": "Imeshirikiwa",
+	"drive.linkAccess": "Yeyote mwenye kiungo",
+	"drive.selectToInspect": "Chagua faili au folda kuona maelezo yake",
+	"drive.itemsCount": "Vipengee {count}",
+	"drive.totalSize": "Ukubwa wa jumla"
 }

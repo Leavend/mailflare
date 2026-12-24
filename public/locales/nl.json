@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "Deze map is leeg",
 	"drive.publicCtaTitle": "Probeer BTH Mail Drive",
 	"drive.publicCtaBody": "Veilige e-mail en cloudopslag voor je team bij Bontang Techno Hub.",
-	"drive.publicCtaAction": "Bezoek Bontang Techno Hub"
+	"drive.publicCtaAction": "Bezoek Bontang Techno Hub",
+	"drive.viewDetails": "Details bekijken",
+	"drive.hideDetails": "Details verbergen",
+	"drive.details": "Details",
+	"drive.itemType": "Type",
+	"drive.folderType": "Map",
+	"drive.location": "Locatie",
+	"drive.access": "Wie toegang heeft",
+	"drive.privateAccess": "Alleen jij",
+	"drive.sharedAccess": "Gedeeld",
+	"drive.linkAccess": "Iedereen met de link",
+	"drive.selectToInspect": "Selecteer een bestand of map om de details te bekijken",
+	"drive.itemsCount": "{count} items",
+	"drive.totalSize": "Totale grootte"
 }

@@ -3161,5 +3161,18 @@
 	"drive.publicEmpty": "Thư mục này trống",
 	"drive.publicCtaTitle": "Dùng thử BTH Mail Drive",
 	"drive.publicCtaBody": "Email và lưu trữ đám mây an toàn cho nhóm của bạn tại Bontang Techno Hub.",
-	"drive.publicCtaAction": "Truy cập Bontang Techno Hub"
+	"drive.publicCtaAction": "Truy cập Bontang Techno Hub",
+	"drive.viewDetails": "Xem chi tiết",
+	"drive.hideDetails": "Ẩn chi tiết",
+	"drive.details": "Chi tiết",
+	"drive.itemType": "Loại",
+	"drive.folderType": "Thư mục",
+	"drive.location": "Vị trí",
+	"drive.access": "Ai có quyền truy cập",
+	"drive.privateAccess": "Chỉ mình bạn",
+	"drive.sharedAccess": "Đã chia sẻ",
+	"drive.linkAccess": "Bất kỳ ai có liên kết",
+	"drive.selectToInspect": "Chọn tệp hoặc thư mục để xem chi tiết",
+	"drive.itemsCount": "{count} mục",
+	"drive.totalSize": "Tổng dung lượng"
 }

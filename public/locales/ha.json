@@ -3184,5 +3184,18 @@
 	"drive.publicEmpty": "Wannan babban fayil babu komai",
 	"drive.publicCtaTitle": "Gwada BTH Mail Drive",
 	"drive.publicCtaBody": "Imel da ma'ajiyar girgije mai tsaro don ƙungiyarku a Bontang Techno Hub.",
-	"drive.publicCtaAction": "Ziyarci Bontang Techno Hub"
+	"drive.publicCtaAction": "Ziyarci Bontang Techno Hub",
+	"drive.viewDetails": "Duba bayanai",
+	"drive.hideDetails": "Ɓoye bayanai",
+	"drive.details": "Bayanai",
+	"drive.itemType": "Nau'i",
+	"drive.folderType": "Babban fayil",
+	"drive.location": "Wuri",
+	"drive.access": "Masu samun dama",
+	"drive.privateAccess": "Kai kaɗai",
+	"drive.sharedAccess": "An raba",
+	"drive.linkAccess": "Kowa mai hanyar haɗi",
+	"drive.selectToInspect": "Zaɓi fayil ko babban fayil don ganin bayanansa",
+	"drive.itemsCount": "Abubuwa {count}",
+	"drive.totalSize": "Jimillar girma"
 }
