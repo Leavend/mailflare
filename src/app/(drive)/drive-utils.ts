@@ -26,7 +26,7 @@ export function driveIconFor(item: Pick<DriveItemDto, "kind" | "contentType" | "
 
 export type DriveSortKey = "name" | "owner" | "updatedAt" | "size";
 
-export function sortDriveItems<T extends Pick<DriveItemDto, "kind" | "name" | "updatedAt"> & { ownerName?: string; role?: string; size?: number }>(items: T[], key: DriveSortKey, ascending: boolean): T[] {
+export function sortDriveItems<T extends Pick<DriveItemDto, "kind" | "name" | "updatedAt"> & { ownerName?: string | null; role?: string; size?: number }>(items: T[], key: DriveSortKey, ascending: boolean): T[] {
 	const direction = ascending ? 1 : -1;
 	const text = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 	return [...items].sort((a, b) => {

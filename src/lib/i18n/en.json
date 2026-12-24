@@ -3181,5 +3181,18 @@
 	"mtasts.block.published": "An MTA-STS policy is published for this domain. Turn MTA-STS off (Deliverability, MTA-STS tab) and wait until the removal period ends before deleting the domain.",
 	"mtasts.block.tlsRpt": "TLS reports are on for this domain. Turn them off (Deliverability, TLS reports tab) and remove its _smtp._tls record before deleting the domain.",
 	"mtasts.loadFailed": "Could not load MTA-STS data.",
-	"domains.forceRemove": "Force remove"
+	"domains.forceRemove": "Force remove",
+	"drive.downloadAll": "Download all",
+	"drive.downloadFolder": "Download folder",
+	"drive.sort": "Sort",
+	"drive.sortAscending": "Ascending",
+	"drive.sortDescending": "Descending",
+	"drive.ownerHidden": "Owner hidden",
+	"drive.listLayout": "List layout",
+	"drive.gridLayout": "Grid layout",
+	"drive.files": "Files",
+	"drive.publicEmpty": "This folder is empty",
+	"drive.publicCtaTitle": "Try BTH Mail Drive",
+	"drive.publicCtaBody": "Secure email and cloud storage for your team at Bontang Techno Hub.",
+	"drive.publicCtaAction": "Visit Bontang Techno Hub"
 }

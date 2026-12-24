@@ -3171,5 +3171,18 @@
 	"agent.action.add_note": "Notitie toevoegen",
 	"agent.action.approve": "Goedkeuren",
 	"agent.action.waiting": "Wacht op jou",
-	"agent.action.finishUnsubscribe": "Open de pagina van de afzender om het afmelden te voltooien"
+	"agent.action.finishUnsubscribe": "Open de pagina van de afzender om het afmelden te voltooien",
+	"drive.downloadAll": "Alles downloaden",
+	"drive.downloadFolder": "Map downloaden",
+	"drive.sort": "Sorteren",
+	"drive.sortAscending": "Oplopend",
+	"drive.sortDescending": "Aflopend",
+	"drive.ownerHidden": "Eigenaar verborgen",
+	"drive.listLayout": "Lijstweergave",
+	"drive.gridLayout": "Rasterweergave",
+	"drive.files": "Bestanden",
+	"drive.publicEmpty": "Deze map is leeg",
+	"drive.publicCtaTitle": "Probeer BTH Mail Drive",
+	"drive.publicCtaBody": "Veilige e-mail en cloudopslag voor je team bij Bontang Techno Hub.",
+	"drive.publicCtaAction": "Bezoek Bontang Techno Hub"
 }

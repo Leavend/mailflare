@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "Gyara",
 	"mcp.settings.editTitle": "Gyara {name}",
 	"mcp.settings.saveChanges": "Adana canje-canje",
-	"mcp.settings.keepSecret": "Bar shi fanko don riƙe token da aka adana."
+	"mcp.settings.keepSecret": "Bar shi fanko don riƙe token da aka adana.",
+	"drive.downloadAll": "Zazzage duka",
+	"drive.downloadFolder": "Zazzage babban fayil",
+	"drive.sort": "Tsara",
+	"drive.sortAscending": "Haɓaka",
+	"drive.sortDescending": "Ragowa",
+	"drive.ownerHidden": "An ɓoye mai shi",
+	"drive.listLayout": "Tsarin jeri",
+	"drive.gridLayout": "Tsarin grid",
+	"drive.files": "Fayiloli",
+	"drive.publicEmpty": "Wannan babban fayil babu komai",
+	"drive.publicCtaTitle": "Gwada BTH Mail Drive",
+	"drive.publicCtaBody": "Imel da ma'ajiyar girgije mai tsaro don ƙungiyarku a Bontang Techno Hub.",
+	"drive.publicCtaAction": "Ziyarci Bontang Techno Hub"
 }

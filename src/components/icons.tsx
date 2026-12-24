@@ -76,6 +76,7 @@ import {
 	KeyRoundIcon as HugeKeyRoundIcon,
 	KeyboardIcon as HugeKeyboardIcon,
 	Layout2ColumnIcon as HugeLayout2ColumnIcon,
+	LayoutGridIcon as HugeLayoutGridIcon,
 	Link02Icon as HugeLink02Icon,
 	ListChecksIcon as HugeListChecksIcon,
 	ListFilterIcon as HugeListFilterIcon,
@@ -132,6 +133,7 @@ import {
 	ShieldIcon as HugeShieldIcon,
 	ShieldOffIcon as HugeShieldOffIcon,
 	SmartphoneIcon as HugeSmartphoneIcon,
+	SortByDown02Icon as HugeSortByDown02Icon,
 	SparklesIcon as HugeSparklesIcon,
 	SquareIcon as HugeSquareIcon,
 	StarIcon as HugeStarIcon,
@@ -270,6 +272,7 @@ export const Info = createIcon(HugeInfoIcon, "Info");
 export const Italic = createIcon(HugeItalicIcon, "Italic");
 export const KeyRound = createIcon(HugeKeyRoundIcon, "KeyRound");
 export const Keyboard = createIcon(HugeKeyboardIcon, "Keyboard");
+export const LayoutGrid = createIcon(HugeLayoutGridIcon, "LayoutGrid");
 export const Link2 = createIcon(HugeLink02Icon, "Link2");
 export const List = createIcon(HugeListIcon, "List");
 export const ListChecks = createIcon(HugeListChecksIcon, "ListChecks");
@@ -327,6 +330,7 @@ export const ShieldAlert = createIcon(HugeShieldAlertIcon, "ShieldAlert");
 export const ShieldCheck = createIcon(HugeShieldCheckIcon, "ShieldCheck");
 export const ShieldOff = createIcon(HugeShieldOffIcon, "ShieldOff");
 export const Smartphone = createIcon(HugeSmartphoneIcon, "Smartphone");
+export const SortDesc = createIcon(HugeSortByDown02Icon, "SortDesc");
 export const Sparkles = createIcon(HugeSparklesIcon, "Sparkles");
 export const Square = createIcon(HugeSquareIcon, "Square");
 export const Star = createIcon(HugeStarIcon, "Star");

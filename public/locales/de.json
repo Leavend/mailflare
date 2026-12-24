@@ -3171,5 +3171,18 @@
 	"agent.action.add_note": "Notiz hinzufügen",
 	"agent.action.approve": "Genehmigen",
 	"agent.action.waiting": "Wartet auf dich",
-	"agent.action.finishUnsubscribe": "Seite des Absenders öffnen, um die Abmeldung abzuschließen"
+	"agent.action.finishUnsubscribe": "Seite des Absenders öffnen, um die Abmeldung abzuschließen",
+	"drive.downloadAll": "Alle herunterladen",
+	"drive.downloadFolder": "Ordner herunterladen",
+	"drive.sort": "Sortieren",
+	"drive.sortAscending": "Aufsteigend",
+	"drive.sortDescending": "Absteigend",
+	"drive.ownerHidden": "Eigentümer ausgeblendet",
+	"drive.listLayout": "Listenansicht",
+	"drive.gridLayout": "Rasteransicht",
+	"drive.files": "Dateien",
+	"drive.publicEmpty": "Dieser Ordner ist leer",
+	"drive.publicCtaTitle": "BTH Mail Drive testen",
+	"drive.publicCtaBody": "Sichere E-Mail und Cloud-Speicher für Ihr Team bei Bontang Techno Hub.",
+	"drive.publicCtaAction": "Bontang Techno Hub besuchen"
 }

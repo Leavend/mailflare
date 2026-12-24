@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "திருத்து",
 	"mcp.settings.editTitle": "{name} ஐத் திருத்து",
 	"mcp.settings.saveChanges": "மாற்றங்களைச் சேமி",
-	"mcp.settings.keepSecret": "சேமித்த டோக்கனை வைத்திருக்க வெறுமையாக விடவும்."
+	"mcp.settings.keepSecret": "சேமித்த டோக்கனை வைத்திருக்க வெறுமையாக விடவும்.",
+	"drive.downloadAll": "அனைத்தையும் பதிவிறக்கவும்",
+	"drive.downloadFolder": "கோப்புறையைப் பதிவிறக்கவும்",
+	"drive.sort": "வரிசைப்படுத்து",
+	"drive.sortAscending": "ஏறுவரிசை",
+	"drive.sortDescending": "இறங்குவரிசை",
+	"drive.ownerHidden": "உரிமையாளர் மறைக்கப்பட்டுள்ளார்",
+	"drive.listLayout": "பட்டியல் அமைப்பு",
+	"drive.gridLayout": "கட்டம் அமைப்பு",
+	"drive.files": "கோப்புகள்",
+	"drive.publicEmpty": "இந்தக் கோப்புறை காலியாக உள்ளது",
+	"drive.publicCtaTitle": "BTH Mail Drive முயற்சிக்கவும்",
+	"drive.publicCtaBody": "Bontang Techno Hub இல் உங்கள் குழுவிற்கான பாதுகாப்பான மின்னஞ்சல் மற்றும் கிளவுட் சேமிப்பு.",
+	"drive.publicCtaAction": "Bontang Techno Hub செல்லவும்"
 }

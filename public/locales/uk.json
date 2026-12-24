@@ -3213,5 +3213,18 @@
 	"agent.action.add_note": "Додати нотатку",
 	"agent.action.approve": "Схвалити",
 	"agent.action.waiting": "Очікує на вас",
-	"agent.action.finishUnsubscribe": "Відкрийте сторінку відправника, щоб завершити відписку"
+	"agent.action.finishUnsubscribe": "Відкрийте сторінку відправника, щоб завершити відписку",
+	"drive.downloadAll": "Завантажити все",
+	"drive.downloadFolder": "Завантажити папку",
+	"drive.sort": "Сортувати",
+	"drive.sortAscending": "За зростанням",
+	"drive.sortDescending": "За спаданням",
+	"drive.ownerHidden": "Власника приховано",
+	"drive.listLayout": "Список",
+	"drive.gridLayout": "Сітка",
+	"drive.files": "Файли",
+	"drive.publicEmpty": "Ця папка порожня",
+	"drive.publicCtaTitle": "Спробуйте BTH Mail Drive",
+	"drive.publicCtaBody": "Захищена пошта та хмарне сховище для вашої команди в Bontang Techno Hub.",
+	"drive.publicCtaAction": "Відвідати Bontang Techno Hub"
 }

@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "ಸಂಪಾದಿಸಿ",
 	"mcp.settings.editTitle": "{name} ಸಂಪಾದಿಸಿ",
 	"mcp.settings.saveChanges": "ಬದಲಾವಣೆ ಉಳಿಸಿ",
-	"mcp.settings.keepSecret": "ಉಳಿಸಿದ ಟೋಕನ್ ಇರಿಸಲು ಖಾಲಿ ಬಿಡಿ."
+	"mcp.settings.keepSecret": "ಉಳಿಸಿದ ಟೋಕನ್ ಇರಿಸಲು ಖಾಲಿ ಬಿಡಿ.",
+	"drive.downloadAll": "ಎಲ್ಲವನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+	"drive.downloadFolder": "ಫೋಲ್ಡರ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+	"drive.sort": "ವಿಂಗಡಿಸಿ",
+	"drive.sortAscending": "ಆರೋಹಣ",
+	"drive.sortDescending": "ಅವರೋಹಣ",
+	"drive.ownerHidden": "ಮಾಲೀಕರನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ",
+	"drive.listLayout": "ಪಟ್ಟಿ ವಿನ್ಯಾಸ",
+	"drive.gridLayout": "ಗ್ರಿಡ್ ವಿನ್ಯಾಸ",
+	"drive.files": "ಫೈಲ್‌ಗಳು",
+	"drive.publicEmpty": "ಈ ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ",
+	"drive.publicCtaTitle": "BTH Mail Drive ಪ್ರಯತ್ನಿಸಿ",
+	"drive.publicCtaBody": "Bontang Techno Hub ನಲ್ಲಿ ನಿಮ್ಮ ತಂಡಕ್ಕಾಗಿ ಸುರಕ್ಷಿತ ಇಮೇಲ್ ಮತ್ತು ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆ.",
+	"drive.publicCtaAction": "Bontang Techno Hub ಭೇಟಿ ನೀಡಿ"
 }

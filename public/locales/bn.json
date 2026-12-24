@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "সম্পাদনা",
 	"mcp.settings.editTitle": "{name} সম্পাদনা",
 	"mcp.settings.saveChanges": "পরিবর্তন সংরক্ষণ",
-	"mcp.settings.keepSecret": "সংরক্ষিত টোকেন রাখতে ফাঁকা রাখুন।"
+	"mcp.settings.keepSecret": "সংরক্ষিত টোকেন রাখতে ফাঁকা রাখুন।",
+	"drive.downloadAll": "সব ডাউনলোড করুন",
+	"drive.downloadFolder": "ফোল্ডার ডাউনলোড করুন",
+	"drive.sort": "সাজান",
+	"drive.sortAscending": "আরোহী",
+	"drive.sortDescending": "অবরোহী",
+	"drive.ownerHidden": "মালিক লুকানো",
+	"drive.listLayout": "তালিকা লেআউট",
+	"drive.gridLayout": "গ্রিড লেআউট",
+	"drive.files": "ফাইল",
+	"drive.publicEmpty": "এই ফোল্ডারটি খালি",
+	"drive.publicCtaTitle": "BTH Mail Drive ব্যবহার করুন",
+	"drive.publicCtaBody": "Bontang Techno Hub-এ আপনার দলের জন্য নিরাপদ ইমেইল ও ক্লাউড স্টোরেজ।",
+	"drive.publicCtaAction": "Bontang Techno Hub দেখুন"
 }

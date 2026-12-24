@@ -3162,5 +3162,18 @@
 	"mcp.settings.edit": "Edit",
 	"mcp.settings.editTitle": "Edit {name}",
 	"mcp.settings.saveChanges": "Simpan perubahan",
-	"mcp.settings.keepSecret": "Biarkan kosong untuk mengekalkan token tersimpan."
+	"mcp.settings.keepSecret": "Biarkan kosong untuk mengekalkan token tersimpan.",
+	"drive.downloadAll": "Muat turun semua",
+	"drive.downloadFolder": "Muat turun folder",
+	"drive.sort": "Isih",
+	"drive.sortAscending": "Menaik",
+	"drive.sortDescending": "Menurun",
+	"drive.ownerHidden": "Pemilik disembunyikan",
+	"drive.listLayout": "Susun atur senarai",
+	"drive.gridLayout": "Susun atur grid",
+	"drive.files": "Fail",
+	"drive.publicEmpty": "Folder ini kosong",
+	"drive.publicCtaTitle": "Cuba BTH Mail Drive",
+	"drive.publicCtaBody": "E-mel dan storan awan selamat untuk pasukan anda di Bontang Techno Hub.",
+	"drive.publicCtaAction": "Lawati Bontang Techno Hub"
 }

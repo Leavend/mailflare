@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "සංස්කරණය",
 	"mcp.settings.editTitle": "{name} සංස්කරණය",
 	"mcp.settings.saveChanges": "වෙනස්කම් සුරකින්න",
-	"mcp.settings.keepSecret": "සුරැකි ටෝකනය තබා ගැනීමට හිස්ව තබන්න."
+	"mcp.settings.keepSecret": "සුරැකි ටෝකනය තබා ගැනීමට හිස්ව තබන්න.",
+	"drive.downloadAll": "සියල්ල බාගන්න",
+	"drive.downloadFolder": "ෆෝල්ඩරය බාගන්න",
+	"drive.sort": "වර්ග කරන්න",
+	"drive.sortAscending": "ආරෝහණ",
+	"drive.sortDescending": "අවරෝහණ",
+	"drive.ownerHidden": "හිමිකරු සඟවා ඇත",
+	"drive.listLayout": "ලැයිස්තු පිරිසැලසුම",
+	"drive.gridLayout": "ජාලක පිරිසැලසුම",
+	"drive.files": "ගොනු",
+	"drive.publicEmpty": "මෙම ෆෝල්ඩරය හිස්ය",
+	"drive.publicCtaTitle": "BTH Mail Drive අත්හදා බලන්න",
+	"drive.publicCtaBody": "Bontang Techno Hub හි ඔබේ කණ්ඩායම සඳහා ආරක්ෂිත විද්‍යුත් තැපෑල සහ වලාකුළු ගබඩාව.",
+	"drive.publicCtaAction": "Bontang Techno Hub වෙත යන්න"
 }

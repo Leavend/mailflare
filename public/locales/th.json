@@ -3162,5 +3162,18 @@
 	"mcp.settings.edit": "แก้ไข",
 	"mcp.settings.editTitle": "แก้ไข {name}",
 	"mcp.settings.saveChanges": "บันทึกการเปลี่ยนแปลง",
-	"mcp.settings.keepSecret": "เว้นว่างเพื่อใช้โทเค็นที่บันทึกไว้"
+	"mcp.settings.keepSecret": "เว้นว่างเพื่อใช้โทเค็นที่บันทึกไว้",
+	"drive.downloadAll": "ดาวน์โหลดทั้งหมด",
+	"drive.downloadFolder": "ดาวน์โหลดโฟลเดอร์",
+	"drive.sort": "เรียงลำดับ",
+	"drive.sortAscending": "จากน้อยไปมาก",
+	"drive.sortDescending": "จากมากไปน้อย",
+	"drive.ownerHidden": "ซ่อนเจ้าของ",
+	"drive.listLayout": "มุมมองรายการ",
+	"drive.gridLayout": "มุมมองตาราง",
+	"drive.files": "ไฟล์",
+	"drive.publicEmpty": "โฟลเดอร์นี้ว่างเปล่า",
+	"drive.publicCtaTitle": "ลองใช้ BTH Mail Drive",
+	"drive.publicCtaBody": "อีเมลและพื้นที่จัดเก็บบนคลาวด์ที่ปลอดภัยสำหรับทีมของคุณที่ Bontang Techno Hub",
+	"drive.publicCtaAction": "ไปที่ Bontang Techno Hub"
 }

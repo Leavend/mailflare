@@ -3148,5 +3148,18 @@
 	"mcp.settings.edit": "編集",
 	"mcp.settings.editTitle": "{name} を編集",
 	"mcp.settings.saveChanges": "変更を保存",
-	"mcp.settings.keepSecret": "空欄にすると保存済みのトークンを保持します。"
+	"mcp.settings.keepSecret": "空欄にすると保存済みのトークンを保持します。",
+	"drive.downloadAll": "すべてダウンロード",
+	"drive.downloadFolder": "フォルダをダウンロード",
+	"drive.sort": "並べ替え",
+	"drive.sortAscending": "昇順",
+	"drive.sortDescending": "降順",
+	"drive.ownerHidden": "オーナー非表示",
+	"drive.listLayout": "リスト表示",
+	"drive.gridLayout": "グリッド表示",
+	"drive.files": "ファイル",
+	"drive.publicEmpty": "このフォルダは空です",
+	"drive.publicCtaTitle": "BTH Mail Drive を試す",
+	"drive.publicCtaBody": "Bontang Techno Hub のチーム向け安全なメールとクラウドストレージ。",
+	"drive.publicCtaAction": "Bontang Techno Hub へ"
 }

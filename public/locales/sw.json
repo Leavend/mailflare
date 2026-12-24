@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "Hariri",
 	"mcp.settings.editTitle": "Hariri {name}",
 	"mcp.settings.saveChanges": "Hifadhi mabadiliko",
-	"mcp.settings.keepSecret": "Acha tupu ili kubaki na tokeni iliyohifadhiwa."
+	"mcp.settings.keepSecret": "Acha tupu ili kubaki na tokeni iliyohifadhiwa.",
+	"drive.downloadAll": "Pakua zote",
+	"drive.downloadFolder": "Pakua folda",
+	"drive.sort": "Panga",
+	"drive.sortAscending": "Kuanzia chini",
+	"drive.sortDescending": "Kuanzia juu",
+	"drive.ownerHidden": "Mmiliki amefichwa",
+	"drive.listLayout": "Mpangilio wa orodha",
+	"drive.gridLayout": "Mpangilio wa gridi",
+	"drive.files": "Faili",
+	"drive.publicEmpty": "Folda hii ni tupu",
+	"drive.publicCtaTitle": "Jaribu BTH Mail Drive",
+	"drive.publicCtaBody": "Barua pepe na hifadhi ya wingu salama kwa timu yako katika Bontang Techno Hub.",
+	"drive.publicCtaAction": "Tembelea Bontang Techno Hub"
 }

@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "ویرایش",
 	"mcp.settings.editTitle": "ویرایش {name}",
 	"mcp.settings.saveChanges": "ذخیره تغییرات",
-	"mcp.settings.keepSecret": "برای حفظ توکن ذخیره‌شده خالی بگذارید."
+	"mcp.settings.keepSecret": "برای حفظ توکن ذخیره‌شده خالی بگذارید.",
+	"drive.downloadAll": "دانلود همه",
+	"drive.downloadFolder": "دانلود پوشه",
+	"drive.sort": "مرتب‌سازی",
+	"drive.sortAscending": "صعودی",
+	"drive.sortDescending": "نزولی",
+	"drive.ownerHidden": "مالک پنهان است",
+	"drive.listLayout": "نمای فهرست",
+	"drive.gridLayout": "نمای شبکه",
+	"drive.files": "فایل‌ها",
+	"drive.publicEmpty": "این پوشه خالی است",
+	"drive.publicCtaTitle": "امتحان BTH Mail Drive",
+	"drive.publicCtaBody": "ایمیل و فضای ابری امن برای تیم شما در Bontang Techno Hub.",
+	"drive.publicCtaAction": "بازدید از Bontang Techno Hub"
 }

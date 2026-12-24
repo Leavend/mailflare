@@ -3192,5 +3192,18 @@
 	"agent.action.add_note": "Adicionar nota",
 	"agent.action.approve": "Aprovar",
 	"agent.action.waiting": "Aguardando você",
-	"agent.action.finishUnsubscribe": "Abra a página do remetente para concluir o cancelamento"
+	"agent.action.finishUnsubscribe": "Abra a página do remetente para concluir o cancelamento",
+	"drive.downloadAll": "Baixar tudo",
+	"drive.downloadFolder": "Baixar pasta",
+	"drive.sort": "Ordenar",
+	"drive.sortAscending": "Crescente",
+	"drive.sortDescending": "Decrescente",
+	"drive.ownerHidden": "Proprietário oculto",
+	"drive.listLayout": "Visualização em lista",
+	"drive.gridLayout": "Visualização em grade",
+	"drive.files": "Arquivos",
+	"drive.publicEmpty": "Esta pasta está vazia",
+	"drive.publicCtaTitle": "Experimente o BTH Mail Drive",
+	"drive.publicCtaBody": "E-mail e armazenamento em nuvem seguros para sua equipe no Bontang Techno Hub.",
+	"drive.publicCtaAction": "Visitar Bontang Techno Hub"
 }

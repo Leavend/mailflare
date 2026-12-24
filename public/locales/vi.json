@@ -3148,5 +3148,18 @@
 	"mcp.settings.edit": "Sửa",
 	"mcp.settings.editTitle": "Sửa {name}",
 	"mcp.settings.saveChanges": "Lưu thay đổi",
-	"mcp.settings.keepSecret": "Để trống để giữ token đã lưu."
+	"mcp.settings.keepSecret": "Để trống để giữ token đã lưu.",
+	"drive.downloadAll": "Tải xuống tất cả",
+	"drive.downloadFolder": "Tải xuống thư mục",
+	"drive.sort": "Sắp xếp",
+	"drive.sortAscending": "Tăng dần",
+	"drive.sortDescending": "Giảm dần",
+	"drive.ownerHidden": "Chủ sở hữu bị ẩn",
+	"drive.listLayout": "Bố cục danh sách",
+	"drive.gridLayout": "Bố cục lưới",
+	"drive.files": "Tệp",
+	"drive.publicEmpty": "Thư mục này trống",
+	"drive.publicCtaTitle": "Dùng thử BTH Mail Drive",
+	"drive.publicCtaBody": "Email và lưu trữ đám mây an toàn cho nhóm của bạn tại Bontang Techno Hub.",
+	"drive.publicCtaAction": "Truy cập Bontang Techno Hub"
 }

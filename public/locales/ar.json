@@ -3255,5 +3255,18 @@
 	"mcp.settings.edit": "تعديل",
 	"mcp.settings.editTitle": "تعديل {name}",
 	"mcp.settings.saveChanges": "حفظ التغييرات",
-	"mcp.settings.keepSecret": "اتركه فارغًا للإبقاء على الرمز المحفوظ."
+	"mcp.settings.keepSecret": "اتركه فارغًا للإبقاء على الرمز المحفوظ.",
+	"drive.downloadAll": "تنزيل الكل",
+	"drive.downloadFolder": "تنزيل المجلد",
+	"drive.sort": "ترتيب",
+	"drive.sortAscending": "تصاعدي",
+	"drive.sortDescending": "تنازلي",
+	"drive.ownerHidden": "المالك مخفي",
+	"drive.listLayout": "عرض القائمة",
+	"drive.gridLayout": "عرض الشبكة",
+	"drive.files": "الملفات",
+	"drive.publicEmpty": "هذا المجلد فارغ",
+	"drive.publicCtaTitle": "جرّب BTH Mail Drive",
+	"drive.publicCtaBody": "بريد إلكتروني وتخزين سحابي آمن لفريقك في Bontang Techno Hub.",
+	"drive.publicCtaAction": "زيارة Bontang Techno Hub"
 }

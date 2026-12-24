@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "Düzenle",
 	"mcp.settings.editTitle": "{name} öğesini düzenle",
 	"mcp.settings.saveChanges": "Değişiklikleri kaydet",
-	"mcp.settings.keepSecret": "Kayıtlı belirteci korumak için boş bırakın."
+	"mcp.settings.keepSecret": "Kayıtlı belirteci korumak için boş bırakın.",
+	"drive.downloadAll": "Tümünü indir",
+	"drive.downloadFolder": "Klasörü indir",
+	"drive.sort": "Sırala",
+	"drive.sortAscending": "Artan",
+	"drive.sortDescending": "Azalan",
+	"drive.ownerHidden": "Sahip gizli",
+	"drive.listLayout": "Liste düzeni",
+	"drive.gridLayout": "Izgara düzeni",
+	"drive.files": "Dosyalar",
+	"drive.publicEmpty": "Bu klasör boş",
+	"drive.publicCtaTitle": "BTH Mail Drive'ı deneyin",
+	"drive.publicCtaBody": "Bontang Techno Hub ekibiniz için güvenli e-posta ve bulut depolama.",
+	"drive.publicCtaAction": "Bontang Techno Hub'ı ziyaret et"
 }

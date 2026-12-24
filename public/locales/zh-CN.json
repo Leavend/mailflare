@@ -3148,5 +3148,18 @@
 	"mcp.settings.edit": "编辑",
 	"mcp.settings.editTitle": "编辑 {name}",
 	"mcp.settings.saveChanges": "保存更改",
-	"mcp.settings.keepSecret": "留空则保留已保存的令牌。"
+	"mcp.settings.keepSecret": "留空则保留已保存的令牌。",
+	"drive.downloadAll": "全部下载",
+	"drive.downloadFolder": "下载文件夹",
+	"drive.sort": "排序",
+	"drive.sortAscending": "升序",
+	"drive.sortDescending": "降序",
+	"drive.ownerHidden": "所有者已隐藏",
+	"drive.listLayout": "列表视图",
+	"drive.gridLayout": "网格视图",
+	"drive.files": "文件",
+	"drive.publicEmpty": "此文件夹为空",
+	"drive.publicCtaTitle": "试用 BTH Mail Drive",
+	"drive.publicCtaBody": "为 Bontang Techno Hub 团队提供安全电子邮件和云存储。",
+	"drive.publicCtaAction": "访问 Bontang Techno Hub"
 }

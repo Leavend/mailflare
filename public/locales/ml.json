@@ -3171,5 +3171,18 @@
 	"mcp.settings.edit": "തിരുത്തുക",
 	"mcp.settings.editTitle": "{name} തിരുത്തുക",
 	"mcp.settings.saveChanges": "മാറ്റങ്ങൾ സേവ് ചെയ്യുക",
-	"mcp.settings.keepSecret": "സേവ് ചെയ്ത ടോക്കൺ നിലനിർത്താൻ ശൂന്യമായി വിടുക."
+	"mcp.settings.keepSecret": "സേവ് ചെയ്ത ടോക്കൺ നിലനിർത്താൻ ശൂന്യമായി വിടുക.",
+	"drive.downloadAll": "എല്ലാം ഡൗൺലോഡ് ചെയ്യുക",
+	"drive.downloadFolder": "ഫോൾഡർ ഡൗൺലോഡ് ചെയ്യുക",
+	"drive.sort": "ക്രമീകരിക്കുക",
+	"drive.sortAscending": "ആരോഹണ ക്രമം",
+	"drive.sortDescending": "അവരോഹണ ക്രമം",
+	"drive.ownerHidden": "ഉടമയെ മറച്ചിരിക്കുന്നു",
+	"drive.listLayout": "പട്ടിക ലേഔട്ട്",
+	"drive.gridLayout": "ഗ്രിഡ് ലേഔട്ട്",
+	"drive.files": "ഫയലുകൾ",
+	"drive.publicEmpty": "ഈ ഫോൾഡർ ശൂന്യമാണ്",
+	"drive.publicCtaTitle": "BTH Mail Drive പരീക്ഷിക്കുക",
+	"drive.publicCtaBody": "Bontang Techno Hub-ലെ നിങ്ങളുടെ ടീമിനായി സുരക്ഷിത ഇമെയിലും ക്ലൗഡ് സ്റ്റോറേജും.",
+	"drive.publicCtaAction": "Bontang Techno Hub സന്ദർശിക്കുക"
 }

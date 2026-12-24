@@ -3159,5 +3159,18 @@
 	"mcp.settings.edit": "Edit",
 	"mcp.settings.editTitle": "Edit {name}",
 	"mcp.settings.saveChanges": "Simpan perubahan",
-	"mcp.settings.keepSecret": "Kosongkan untuk mempertahankan token tersimpan."
+	"mcp.settings.keepSecret": "Kosongkan untuk mempertahankan token tersimpan.",
+	"drive.downloadAll": "Download semua",
+	"drive.downloadFolder": "Unduh folder",
+	"drive.sort": "Urutkan",
+	"drive.sortAscending": "Urut naik",
+	"drive.sortDescending": "Urut turun",
+	"drive.ownerHidden": "Pemilik disembunyikan",
+	"drive.listLayout": "Tampilan daftar",
+	"drive.gridLayout": "Tampilan kisi",
+	"drive.files": "File",
+	"drive.publicEmpty": "Folder ini kosong",
+	"drive.publicCtaTitle": "Coba BTH Mail Drive",
+	"drive.publicCtaBody": "Email dan penyimpanan cloud aman untuk tim Anda di Bontang Techno Hub.",
+	"drive.publicCtaAction": "Kunjungi Bontang Techno Hub"
 }

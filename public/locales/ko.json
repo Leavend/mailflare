@@ -3162,5 +3162,18 @@
 	"mcp.settings.edit": "편집",
 	"mcp.settings.editTitle": "{name} 편집",
 	"mcp.settings.saveChanges": "변경 사항 저장",
-	"mcp.settings.keepSecret": "비워 두면 저장된 토큰을 유지합니다."
+	"mcp.settings.keepSecret": "비워 두면 저장된 토큰을 유지합니다.",
+	"drive.downloadAll": "모두 다운로드",
+	"drive.downloadFolder": "폴더 다운로드",
+	"drive.sort": "정렬",
+	"drive.sortAscending": "오름차순",
+	"drive.sortDescending": "내림차순",
+	"drive.ownerHidden": "소유자 숨김",
+	"drive.listLayout": "목록 보기",
+	"drive.gridLayout": "그리드 보기",
+	"drive.files": "파일",
+	"drive.publicEmpty": "이 폴더는 비어 있습니다",
+	"drive.publicCtaTitle": "BTH Mail Drive 사용해보기",
+	"drive.publicCtaBody": "Bontang Techno Hub 팀을 위한 안전한 이메일과 클라우드 저장소.",
+	"drive.publicCtaAction": "Bontang Techno Hub 방문"
 }
