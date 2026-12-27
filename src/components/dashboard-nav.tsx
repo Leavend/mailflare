@@ -57,6 +57,7 @@ import { ReorderableList } from "./reorderable-list";
 import { readStorage, writeStorage } from "./reorderable-list-utils";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarHeader } from "./sidebar-header";
+import { resolveDashboardBrand } from "@/lib/app-brand";
 import { SidebarScaffold } from "./sidebar-scaffold";
 import { useSidebar } from "./sidebar-state";
 
@@ -269,8 +270,9 @@ export function DashboardNav({ className }: { className?: string }) {
     }
   }
 
+  const brand = resolveDashboardBrand(pathname);
   return (
-    <SidebarScaffold className={className} header={<SidebarHeader href="/inbox" />} footer={<SidebarFooter />}>
+    <SidebarScaffold className={className} header={<SidebarHeader href={brand.href} label={brand.label} />} footer={<SidebarFooter />}>
       {composeLink && !mobile && <NavItem labelClassName="font-medium" link={composeLink} />}
       {minimal && <hr className="mx-6 my-2 border-neutral-200/70" />}
       <ReorderableList

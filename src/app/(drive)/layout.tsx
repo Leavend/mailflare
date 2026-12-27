@@ -15,10 +15,20 @@ import { SidebarProvider, useSidebar } from "@/components/sidebar-state";
 import { ShortcutsProvider } from "@/components/shortcuts";
 import { DriveNav } from "./drive-nav";
 import { RouteTitle } from "@/components/route-title";
-import { useLanguage } from "@/components/language-provider";
+import { APP_BRAND_LABELS } from "@/lib/app-brand";
+
+function DriveTopBar() {
+	return (
+		<header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
+			<MobileMenuButton className="ml-2" />
+			<div id="drive-header-slot" className="flex min-w-0 flex-1 items-center" />
+			<LicenseIndicator />
+			<MailboxSelector />
+		</header>
+	);
+}
 
 function DriveFrame({ children }: { children: React.ReactNode }) {
-	const { t } = useLanguage();
 	const { mobile, toggle } = useSidebar();
 	// Same grid and sidebar width as the dashboard, so the menu and the search line up and resizing carries over.
 	return (
@@ -26,18 +36,13 @@ function DriveFrame({ children }: { children: React.ReactNode }) {
 			<SkipToContent />
 			<SidebarAside>
 				<div className="flex h-full min-h-0 flex-col">
-					<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/drive" label={t("drive.title")} /></div>
+					<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/drive" label={APP_BRAND_LABELS.drive} /></div>
 					<Suspense fallback={null}><DriveNav onNavigate={mobile ? toggle : undefined} /></Suspense>
 				</div>
 				<SidebarResizeBoundary />
 			</SidebarAside>
 			<div className="flex min-h-0 min-w-0 flex-col">
-				<header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
-					<MobileMenuButton className="ml-2" />
-					<div id="drive-header-slot" className="flex min-w-0 flex-1 items-center" />
-					<LicenseIndicator />
-					<MailboxSelector />
-				</header>
+				<DriveTopBar />
 				<main id="main-content" tabIndex={-1} className="focus:outline-none min-h-0 min-w-0 flex-1 overflow-hidden md:pr-4">{children}</main>
 			</div>
 		</div>

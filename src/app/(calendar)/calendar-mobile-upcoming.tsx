@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { SidebarHeader } from "@/components/sidebar-header";
 import { useSidebar } from "@/components/sidebar-state";
+import { APP_BRAND_LABELS } from "@/lib/app-brand";
 import { UpcomingSidebar } from "./upcoming-sidebar";
 
 // Phone menu for the calendar section: the upcoming events list, as the desktop left column shows.
@@ -14,7 +15,7 @@ export function CalendarMobileUpcoming() {
 	if (!mobile) return null;
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/inbox" /></div>
+			<div className="shrink-0 px-3 pt-4"><SidebarHeader href="/calendar" label={APP_BRAND_LABELS.calendar} /></div>
 			<div className="min-h-0 flex-1">
 				<UpcomingSidebar drawer refreshKey={mobileOpen} onSelect={(event) => {
 					toggle();
